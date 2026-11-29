@@ -8,6 +8,7 @@ import {
   SpotAmendOrderParams,
   SpotGetAccountBalanceParams,
   SpotGetApiKeyInfoParams,
+  SpotGetAssetInfoParams,
   SpotGetAssetPairsParams,
   SpotGetClosedOrdersParams,
   SpotGetClosedStrategiesParams,
@@ -172,10 +173,9 @@ export class SpotClient extends BaseRestClient {
    *
    * Get information about the assets that are available for deposit, withdrawal, trading and earn.
    */
-  getAssetInfo(params?: {
-    asset?: string;
-    aclass?: 'currency' | 'tokenized_asset';
-  }): Promise<SpotAPISuccessResponse<Record<string, SpotAssetInfo>>> {
+  getAssetInfo(
+    params?: SpotGetAssetInfoParams,
+  ): Promise<SpotAPISuccessResponse<Record<string, SpotAssetInfo>>> {
     return this.get('0/public/Assets', params);
   }
 
