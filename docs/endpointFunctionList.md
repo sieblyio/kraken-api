@@ -53,9 +53,9 @@ This table includes all endpoints from the official Exchange API docs and corres
 
 | Function | AUTH | HTTP Method | Endpoint |
 | -------- | :------: | :------: | -------- |
-| [getSystemStatus()](https://github.com/sieblyio/kraken-api/blob/main/src/SpotClient.ts#L155) |  | GET | `0/public/SystemStatus` |
-| [getMaintenanceSchedule()](https://github.com/sieblyio/kraken-api/blob/main/src/SpotClient.ts#L164) |  | GET | `0/public/MaintenanceSchedule` |
-| [getAssetInfo()](https://github.com/sieblyio/kraken-api/blob/main/src/SpotClient.ts#L175) |  | GET | `0/public/Assets` |
+| [getSystemStatus()](https://github.com/sieblyio/kraken-api/blob/main/src/SpotClient.ts#L156) |  | GET | `0/public/SystemStatus` |
+| [getMaintenanceSchedule()](https://github.com/sieblyio/kraken-api/blob/main/src/SpotClient.ts#L165) |  | GET | `0/public/MaintenanceSchedule` |
+| [getAssetInfo()](https://github.com/sieblyio/kraken-api/blob/main/src/SpotClient.ts#L176) |  | GET | `0/public/Assets` |
 | [getAssetPairs()](https://github.com/sieblyio/kraken-api/blob/main/src/SpotClient.ts#L187) |  | GET | `0/public/AssetPairs` |
 | [getTicker()](https://github.com/sieblyio/kraken-api/blob/main/src/SpotClient.ts#L200) |  | GET | `0/public/Ticker` |
 | [getCandles()](https://github.com/sieblyio/kraken-api/blob/main/src/SpotClient.ts#L214) |  | GET | `0/public/OHLC` |
