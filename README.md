@@ -385,13 +385,16 @@ A raw `ws` socket leaves reconnect, liveness, resubscribe, and auth to you. `Web
 - Heartbeats (native ping/pong, plus Kraken `heartbeat` / `pong` frames) so a silent socket is treated as dead and reconnected.
 - Private auth: Spot WebSocket tokens are fetched from REST, cached, and refreshed before they expire. Futures private streams use the signed challenge flow, and a reconnect re-authenticates.
 
-Kraken book payloads include a checksum. This SDK does not validate it. [Spot orderbook over WebSocket](#spot-orderbook-over-websocket) keeps a local book and checks that checksum.
+Keep a validated local book with the [local orderbook example](./examples/Spot/WebSockets/orderbookLocalWs.ts): it applies snapshots and updates, checks the CRC32 checksum and resubscribes on a mismatch.
 
 ```javascript
 import { WebsocketClient } from '@siebly/kraken-api';
 const ws = new WebsocketClient();
 ws.on('message', (data) => console.log(data));
-ws.subscribe({ topic: 'ticker', payload: { symbol: ['BTC/USD'] } }, 'spotPublicV2');
+ws.subscribe(
+  { topic: 'ticker', payload: { symbol: ['BTC/USD'] } },
+  'spotPublicV2',
+);
 ```
 
 ### Spot orderbook over WebSocket

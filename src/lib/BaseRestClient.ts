@@ -123,6 +123,36 @@ function deleteUndefinedValues(params?: any): void {
   }
 }
 
+/** Copy diagnostic data without retaining credentials or live request objects. */
+function redactErrorData(value: any, seen = new WeakSet<object>()): any {
+  if (typeof value === 'function') {
+    return undefined;
+  }
+  if (!value || typeof value !== 'object') {
+    return value;
+  }
+  if (seen.has(value)) {
+    return 'omittedFromError';
+  }
+  seen.add(value);
+
+  const result = Array.isArray(value)
+    ? value.map((item) => redactErrorData(item, seen))
+    : Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [
+          key,
+          /^(apikey|apisecret|apipassphrase|apiaccesstoken|apisign|apinonce|authent|authorization|proxyauthorization|auth|cookie|setcookie|nonce|otp|token|accesstoken|refreshtoken|password|passphrase|secret|signature|sign)$/i.test(
+            key.replace(/[-_]/g, ''),
+          )
+            ? 'omittedFromError'
+            : redactErrorData(item, seen),
+        ]),
+      );
+
+  seen.delete(value);
+  return result;
+}
+
 export abstract class BaseRestClient {
   private options: RestClientOptions;
 
@@ -374,11 +404,12 @@ export abstract class BaseRestClient {
           requestUrl,
           params,
           options: {
-            ...options,
-            headers: {
-              ...options.headers,
-              APIKey: 'omittedFromError',
-            },
+            // Keep useful diagnostics, not Axios adapters, agents or sockets.
+            // The original query/body are already included in params above.
+            url: options.url,
+            method: options.method,
+            timeout: options.timeout,
+            headers: options.headers,
           },
         }),
       );
@@ -398,8 +429,12 @@ export abstract class BaseRestClient {
         throw e.message;
       }
 
-      // request made but no response received
-      throw e;
+      // Do not expose Axios config/request objects (including signed headers).
+      throw redactErrorData({
+        code: e.code,
+        message: e.message,
+        requestParams,
+      });
     }
 
     // The request was made and the server responded with a status code
@@ -407,9 +442,19 @@ export abstract class BaseRestClient {
     const response: AxiosResponse = e.response;
     // console.error('err: ', response?.data);
 
-    throw {
+    const exchangeError = response.data?.error;
+    const message = Array.isArray(exchangeError)
+      ? exchangeError.filter((error) => typeof error === 'string').join('; ')
+      : typeof exchangeError === 'string'
+        ? exchangeError
+        : undefined;
+
+    throw redactErrorData({
       code: response.status,
-      message: response.statusText,
+      message:
+        message ||
+        (typeof response.data?.reason === 'string' && response.data.reason) ||
+        response.statusText,
       body: response.data,
       headers: response.headers,
       requestOptions: {
@@ -418,9 +463,10 @@ export abstract class BaseRestClient {
         apiKey: 'omittedFromError',
         apiSecret: 'omittedFromError',
         apiPassphrase: 'omittedFromError',
+        apiAccessToken: 'omittedFromError',
       },
       requestParams,
-    };
+    });
   }
 
   private async signMessage(

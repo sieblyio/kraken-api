@@ -63,7 +63,10 @@ export interface RestClientOptions {
    **/
   baseUrl?: string;
 
-  /** Default: true. whether to try and post-process request exceptions (and throw them). */
+  /**
+   * Default: true. Whether to post-process request exceptions (and throw them).
+   * Setting false returns raw errors, which may contain credentials; do not log them directly.
+   */
   parseExceptions?: boolean;
 
   customTimestampFn?: () => number;
