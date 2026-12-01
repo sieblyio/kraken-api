@@ -32,7 +32,33 @@ const krakenURLMap = {
 export const KRAKEN_FUTURES_TESTNET_RETIRED_ERROR =
   'Kraken retired its Futures demo (testnet) environment on 14 July 2026, so testnet is no longer available. See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives';
 
+export interface CustomFetchRequestInit {
+  method: string;
+  headers: Record<string, string>;
+  body?: string;
+  signal?: AbortSignal;
+}
+
+export interface CustomFetchResponse {
+  status: number;
+  statusText: string;
+  headers: { forEach(callback: (value: string, key: string) => void): void };
+  text(): Promise<string>;
+}
+
+export type CustomFetch = (
+  url: string,
+  init: CustomFetchRequestInit,
+) => Promise<CustomFetchResponse>;
+
 export interface RestClientOptions {
+  /**
+   * Optional fetch-compatible transport instead of axios (e.g. native fetch or a Workers wrapper).
+   * Axios request options, adapters, agents and interceptors are ignored, except timeout,
+   * which uses AbortSignal.timeout() when supported. Default: unset (axios).
+   */
+  customFetch?: CustomFetch;
+
   /** Your API key */
   apiKey?: string;
 

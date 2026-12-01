@@ -7,6 +7,7 @@ import { neverGuard } from './misc-util.js';
 import {
   APIIDMain,
   APIIDMainKey,
+  CustomFetchRequestInit,
   getRestBaseUrl,
   isEmptyObject,
   REST_CLIENT_TYPE_ENUM,
@@ -202,7 +203,7 @@ export abstract class BaseRestClient {
     // NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
     // as the 'https' module is excluded via webpack fallback configuration.
     // Browser connection pooling is handled automatically by the browser itself.
-    if (this.options.keepAlive) {
+    if (this.options.keepAlive && !this.options.customFetch) {
       // Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
       const existingHttpsAgent = this.globalRequestOptions.httpsAgent as
         | https.Agent
@@ -351,7 +352,20 @@ export abstract class BaseRestClient {
     }
 
     // Dispatch request
-    return axios(options)
+    // Await outside the parser chain so caller-owned fetch/network errors retain identity.
+    const fetchResponse = this.options.customFetch
+      ? await this.sendWithCustomFetch(options)
+      : undefined;
+    const responsePromise = fetchResponse
+      ? fetchResponse.status >= 200 && fetchResponse.status < 300
+        ? Promise.resolve(fetchResponse)
+        : Promise.reject({
+            response: fetchResponse,
+            message: `Request failed with status code ${fetchResponse.status}`,
+          })
+      : axios(options);
+
+    return responsePromise
       .then((response) => {
         const throable = {
           method,
@@ -413,6 +427,83 @@ export abstract class BaseRestClient {
           },
         }),
       );
+  }
+
+  private async sendWithCustomFetch(
+    options: AxiosRequestConfig,
+  ): Promise<
+    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
+  > {
+    const fetchFn = this.options.customFetch!;
+    const headers: Record<string, string> = {
+      accept: 'application/json, text/plain, */*',
+    };
+    for (const [key, value] of Object.entries(options.headers || {})) {
+      if (value !== undefined && value !== null && value !== false) {
+        headers[key.toLowerCase()] = String(value);
+      }
+    }
+
+    const data = options.data;
+    if (
+      data != null &&
+      typeof data !== 'string' &&
+      !Array.isArray(data) &&
+      (typeof data !== 'object' ||
+        ![Object.prototype, null].includes(Object.getPrototypeOf(data)))
+    ) {
+      throw new Error(
+        'customFetch does not support binary/multipart request bodies; use the default axios transport for this endpoint',
+      );
+    }
+    const body =
+      data == null
+        ? undefined
+        : typeof data === 'string'
+          ? data
+          : JSON.stringify(data);
+    if (!headers['content-type']) {
+      if (data != null && typeof data === 'object') {
+        headers['content-type'] = 'application/json';
+      } else if (
+        ['POST', 'PUT', 'PATCH'].includes(String(options.method).toUpperCase())
+      ) {
+        headers['content-type'] = 'application/x-www-form-urlencoded';
+      }
+    }
+    const init: CustomFetchRequestInit = {
+      method: String(options.method || 'GET').toUpperCase(),
+      headers,
+      ...(body === undefined ? {} : { body }),
+    };
+    if (
+      options.timeout &&
+      typeof AbortSignal !== 'undefined' &&
+      typeof AbortSignal.timeout === 'function'
+    ) {
+      init.signal = AbortSignal.timeout(options.timeout);
+    }
+    const response = await fetchFn(
+      axios.getUri({ url: options.url, params: options.params }),
+      init,
+    );
+    const responseText = await response.text();
+    let responseData: any = responseText;
+    try {
+      responseData = JSON.parse(responseText);
+    } catch {
+      // Match axios's default handling of non-JSON responses.
+    }
+    const responseHeaders: Record<string, string> = {};
+    response.headers.forEach((value, key) => {
+      responseHeaders[key.toLowerCase()] = value;
+    });
+    return {
+      data: responseData,
+      status: response.status,
+      statusText: response.statusText,
+      headers: responseHeaders,
+    };
   }
 
   /**
@@ -797,7 +888,9 @@ export abstract class BaseRestClient {
     isPublicApi?: boolean,
   ): Promise<AxiosRequestConfig> {
     const options: AxiosRequestConfig = {
-      ...this.globalRequestOptions,
+      ...(this.options.customFetch
+        ? { timeout: this.globalRequestOptions.timeout }
+        : this.globalRequestOptions),
       url: url,
       method: method,
       headers: {
