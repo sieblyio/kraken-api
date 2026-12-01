@@ -125,6 +125,39 @@ function deleteUndefinedValues(params?: any): void {
 }
 
 /** Copy diagnostic data without retaining credentials or live request objects. */
+const CUSTOM_FETCH_BINARY_BODY_ERROR =
+  'customFetch does not support binary/multipart request bodies; use the default axios transport for this endpoint';
+
+/** Reject binary, multipart and stream values (including nested) before signing serialises them */
+function assertCustomFetchParamsSupported(
+  value: unknown,
+  seen = new WeakSet<object>(),
+): void {
+  if (value === null || typeof value !== 'object' || seen.has(value)) {
+    return;
+  }
+  const candidate = value as Record<string | symbol, unknown>;
+  if (
+    ArrayBuffer.isView(value) ||
+    [
+      '[object ArrayBuffer]',
+      '[object SharedArrayBuffer]',
+      '[object Blob]',
+      '[object File]',
+      '[object FormData]',
+    ].includes(Object.prototype.toString.call(value)) ||
+    typeof candidate.pipe === 'function' ||
+    typeof candidate.getReader === 'function' ||
+    typeof candidate[Symbol.asyncIterator] === 'function'
+  ) {
+    throw new Error(CUSTOM_FETCH_BINARY_BODY_ERROR);
+  }
+  seen.add(value);
+  for (const nestedValue of Object.values(value)) {
+    assertCustomFetchParamsSupported(nestedValue, seen);
+  }
+}
+
 function redactErrorData(value: any, seen = new WeakSet<object>()): any {
   if (typeof value === 'function') {
     return undefined;
@@ -334,6 +367,11 @@ export abstract class BaseRestClient {
     // Sanity check to make sure it's only ever prefixed by one forward slash
     const requestUrl = this.baseUrl + path;
 
+    if (this.options.customFetch) {
+      // Check the original params before signing serialises or mutates them.
+      assertCustomFetchParamsSupported(params);
+    }
+
     // Build a request and handle signature process
     const options = await this.buildRequest(
       method,
@@ -452,9 +490,7 @@ export abstract class BaseRestClient {
       (typeof data !== 'object' ||
         ![Object.prototype, null].includes(Object.getPrototypeOf(data)))
     ) {
-      throw new Error(
-        'customFetch does not support binary/multipart request bodies; use the default axios transport for this endpoint',
-      );
+      throw new Error(CUSTOM_FETCH_BINARY_BODY_ERROR);
     }
     const body =
       data == null
@@ -520,11 +556,18 @@ export abstract class BaseRestClient {
         throw e.message;
       }
 
+      // Non-axios values pass through untouched.
+      if (!axios.isAxiosError(e)) {
+        throw e;
+      }
+
       // Do not expose Axios config/request objects (including signed headers).
-      throw redactErrorData({
+      throw Object.assign(new Error(e.message), {
         code: e.code,
-        message: e.message,
-        requestParams,
+        name: e.name,
+        stack: e.stack,
+        requestOptions: this.getDiagnosticRequestOptions(),
+        requestParams: redactErrorData(requestParams),
       });
     }
 
@@ -558,6 +601,17 @@ export abstract class BaseRestClient {
       },
       requestParams,
     });
+  }
+
+  private getDiagnosticRequestOptions() {
+    // Exclude credentials, custom signers, URLs, headers, and unknown options.
+    return {
+      testnet: this.options.testnet,
+      strictParamValidation: this.options.strictParamValidation,
+      parseExceptions: this.options.parseExceptions,
+      keepAlive: this.options.keepAlive,
+      keepAliveMsecs: this.options.keepAliveMsecs,
+    };
   }
 
   private async signMessage(
