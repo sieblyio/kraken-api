@@ -2838,167 +2838,6 @@ File: tsconfig.linting.json
 }
 
 ================
-File: examples/Derivatives/Private/account.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { DerivativesClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call Kraken API endpoint with either node.js,
-// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
-// for FUTURES ACCOUNT INFORMATION
-⋮----
-/**
- * import { DerivativesClient } from '@siebly/kraken-api';
- */
-⋮----
-// initialise the client
-/**
- *
- * Kraken Futures API uses API Key and API Secret
- *
- * Example:
- * {
- *   apiKey: 'your-api-key',
- *   apiSecret: 'your-api-secret',
- * }
- *
- * API Key Permissions Required:
- * - Read access for account information
- * - Withdrawal permissions for transfers
- *
- */
-⋮----
-async function getWallets()
-⋮----
-// Get all wallets (cash and margin accounts)
-⋮----
-// Response includes:
-// - cash: Cash account with balances
-// - flex: Multi-collateral wallet with margin info
-// - Available margin, portfolio value, PnL
-// - Initial/maintenance margin requirements
-// For each margin account:
-//   - balances, auxiliary (pv, pnl, af, funding)
-//   - marginRequirements (im, mm, lt, tt)
-//   - triggerEstimates
-⋮----
-async function getOpenPositions()
-⋮----
-// Get all open Futures positions
-⋮----
-// Response includes for each position:
-// - symbol: Futures symbol
-// - side: long or short
-// - size: Position size
-// - price: Average entry price
-// - fillTime: When position was opened
-// - unrealizedFunding: Unrealized funding
-⋮----
-async function getFills()
-⋮----
-// Get filled orders history (last 100)
-⋮----
-// Response includes for each fill:
-// - fill_id: Unique fill identifier
-// - order_id: Associated order ID
-// - symbol: Futures symbol
-// - side: buy or sell
-// - size: Fill size
-// - price: Fill price
-// - fillTime: Execution time
-// - fillType: maker, taker, liquidation, etc.
-⋮----
-async function getFillsBeforeTime()
-⋮----
-// Get fills before specific time
-⋮----
-lastFillTime: new Date(Date.now() - 86400000).toISOString(), // 24h ago
-⋮----
-// Returns 100 fills before specified time
-⋮----
-async function initiateWalletTransfer()
-⋮----
-// Transfer between margin accounts or to/from cash account
-⋮----
-// Transfers funds between accounts instantly
-⋮----
-async function initiateWithdrawalToSpot()
-⋮----
-// Withdraw from Futures to Spot wallet
-⋮----
-sourceWallet: 'cash', // Default is cash wallet
-⋮----
-// Response includes:
-// - uid: Withdrawal reference ID
-⋮----
-async function getOrderEvents()
-⋮----
-// Get order history events
-⋮----
-sort: 'desc', // desc = newest first
-opened: true, // Include opened orders
-closed: true, // Include closed orders
-⋮----
-// Response includes:
-// - elements: Array of order events
-// - Order placed, cancelled, rejected, executed events
-// - continuationToken: For pagination
-⋮----
-async function getOrderEventsBySymbol()
-⋮----
-// Filter order events by symbol
-⋮----
-async function getExecutionEvents()
-⋮----
-// Get execution/trade history
-⋮----
-// Response includes for each execution:
-// - execution: Fill details (price, quantity, timestamp)
-// - order: Associated order details
-// - fee: Fee paid
-// - positionSize: Position size after execution
-⋮----
-async function getExecutionEventsBySymbol()
-⋮----
-// Filter executions by symbol
-⋮----
-async function getAccountLog()
-⋮----
-// Get account log (all account activities)
-⋮----
-// Log includes:
-// - futures trade, liquidation, funding rate change
-// - conversions, transfers, settlements
-// - interest payments, fees
-⋮----
-async function getAccountLogFiltered()
-⋮----
-// Filter account log by info types
-⋮----
-async function enableFuturesSubTrading()
-⋮----
-async function getSubaccountTradingStatus()
-⋮----
-async function getSubaccounts()
-// Uncomment the function you want to test:
-⋮----
-// getWallets();
-// getOpenPositions();
-// getFills();
-// getFillsBeforeTime();
-// initiateWalletTransfer();
-// initiateWithdrawalToSpot();
-// getOrderEvents();
-// getOrderEventsBySymbol();
-// getExecutionEvents();
-// getExecutionEventsBySymbol();
-// getAccountLog();
-// getAccountLogFiltered();
-// enableFuturesSubTrading();
-// getSubaccountTradingStatus();
-// getSubaccounts();
-
-================
 File: examples/Derivatives/Private/orderManagement.ts
 ================
 /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -6859,35 +6698,35 @@ min-release-age=30
 save-exact=true
 
 ================
-File: examples/Derivatives/Private/testnet.ts
+File: examples/Derivatives/Private/account.ts
 ================
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { DerivativesClient } from '../../../src/index.js';
 ⋮----
-// This example shows how to call Kraken API testnet (demo) endpoints with either node.js,
+// This example shows how to call Kraken API endpoint with either node.js,
 // javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
-//
-// UPDATE: Kraken retired the Futures demo on 14 July 2026. testnet: true throws.
-// There is no replacement demo host. These calls use the live Derivatives REST API.
-// See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
+// for FUTURES ACCOUNT INFORMATION
 ⋮----
 /**
  * import { DerivativesClient } from '@siebly/kraken-api';
  */
 ⋮----
+// initialise the client
 /**
- * Kraken Derivatives has a demo environment (testnet) that you can connect to via WebSocket. All you need to do is set the `testnet` option to `true` when creating the WebsocketClient instance, as shown below.
- * Everything else behaves exactly the same way.
  *
- * Note: as of November 2025, only the DerivativesClient supports testnet connections. Kraken refer to this as the "Demo" environment, but it is effectively a testnet.
- * This is a place to test your API integration. It is not a good place to test strategy performance, as the liquidity and orderbook dynamics are very different to the live environment.
+ * Kraken Futures API uses API Key and API Secret
  *
- * Refer to the following for more information:
- * https://github.com/tiagosiebler/awesome-crypto-examples/wiki/CEX-Testnets
+ * Example:
+ * {
+ *   apiKey: 'your-api-key',
+ *   apiSecret: 'your-api-secret',
+ * }
+ *
+ * API Key Permissions Required:
+ * - Read access for account information
+ * - Withdrawal permissions for transfers
+ *
  */
-⋮----
-// https://demo-futures.kraken.com to create demo account
-// Retired 14 July 2026. Do not set testnet: it throws. There is no replacement demo host.
 ⋮----
 async function getWallets()
 ⋮----
@@ -6941,19 +6780,12 @@ async function initiateWalletTransfer()
 ⋮----
 // Transfer between margin accounts or to/from cash account
 ⋮----
-fromAccount: 'cash', // or margin account name
-toAccount: 'flex', // or other margin account
-⋮----
 // Transfers funds between accounts instantly
 ⋮----
-async function initiateWithdrawalToSpot()
+async function transferFuturesToSpot()
 ⋮----
-// Withdraw from Futures to Spot wallet
-⋮----
-sourceWallet: 'cash', // Default is cash wallet
-⋮----
-// Response includes:
-// - uid: Withdrawal reference ID
+// Move funds from a Futures wallet to the Kraken Spot wallet.
+// Requires withdrawal permission and settles before the response.
 ⋮----
 async function getOrderEvents()
 ⋮----
@@ -6999,10 +6831,28 @@ async function getAccountLogFiltered()
 ⋮----
 // Filter account log by info types
 ⋮----
+async function enableFuturesSubTrading()
+⋮----
+async function getSubaccountTradingStatus()
+⋮----
+async function getSubaccounts()
 // Uncomment the function you want to test:
 ⋮----
+// getWallets();
+// getOpenPositions();
+// getFills();
+// getFillsBeforeTime();
 // initiateWalletTransfer();
-// initiateWithdrawalToSpot();
+// transferFuturesToSpot();
+// getOrderEvents();
+// getOrderEventsBySymbol();
+// getExecutionEvents();
+// getExecutionEventsBySymbol();
+// getAccountLog();
+// getAccountLogFiltered();
+// enableFuturesSubTrading();
+// getSubaccountTradingStatus();
+// getSubaccounts();
 
 ================
 File: src/lib/websocket/websocket-util.ts
@@ -7865,6 +7715,148 @@ File: .nvmrc
 v24.22.3
 
 ================
+File: examples/Derivatives/Private/testnet.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { DerivativesClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call Kraken API testnet (demo) endpoints with either node.js,
+// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
+//
+// UPDATE: Kraken retired the Futures demo on 14 July 2026. testnet: true throws.
+// There is no replacement demo host. These calls use the live Derivatives REST API.
+// See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
+⋮----
+/**
+ * import { DerivativesClient } from '@siebly/kraken-api';
+ */
+⋮----
+/**
+ * Kraken Derivatives has a demo environment (testnet) that you can connect to via WebSocket. All you need to do is set the `testnet` option to `true` when creating the WebsocketClient instance, as shown below.
+ * Everything else behaves exactly the same way.
+ *
+ * Note: as of November 2025, only the DerivativesClient supports testnet connections. Kraken refer to this as the "Demo" environment, but it is effectively a testnet.
+ * This is a place to test your API integration. It is not a good place to test strategy performance, as the liquidity and orderbook dynamics are very different to the live environment.
+ *
+ * Refer to the following for more information:
+ * https://github.com/tiagosiebler/awesome-crypto-examples/wiki/CEX-Testnets
+ */
+⋮----
+// https://demo-futures.kraken.com to create demo account
+// Retired 14 July 2026. Do not set testnet: it throws. There is no replacement demo host.
+⋮----
+async function getWallets()
+⋮----
+// Get all wallets (cash and margin accounts)
+⋮----
+// Response includes:
+// - cash: Cash account with balances
+// - flex: Multi-collateral wallet with margin info
+// - Available margin, portfolio value, PnL
+// - Initial/maintenance margin requirements
+// For each margin account:
+//   - balances, auxiliary (pv, pnl, af, funding)
+//   - marginRequirements (im, mm, lt, tt)
+//   - triggerEstimates
+⋮----
+async function getOpenPositions()
+⋮----
+// Get all open Futures positions
+⋮----
+// Response includes for each position:
+// - symbol: Futures symbol
+// - side: long or short
+// - size: Position size
+// - price: Average entry price
+// - fillTime: When position was opened
+// - unrealizedFunding: Unrealized funding
+⋮----
+async function getFills()
+⋮----
+// Get filled orders history (last 100)
+⋮----
+// Response includes for each fill:
+// - fill_id: Unique fill identifier
+// - order_id: Associated order ID
+// - symbol: Futures symbol
+// - side: buy or sell
+// - size: Fill size
+// - price: Fill price
+// - fillTime: Execution time
+// - fillType: maker, taker, liquidation, etc.
+⋮----
+async function getFillsBeforeTime()
+⋮----
+// Get fills before specific time
+⋮----
+lastFillTime: new Date(Date.now() - 86400000).toISOString(), // 24h ago
+⋮----
+// Returns 100 fills before specified time
+⋮----
+async function initiateWalletTransfer()
+⋮----
+// Transfer between margin accounts or to/from cash account
+⋮----
+fromAccount: 'cash', // or margin account name
+toAccount: 'flex', // or other margin account
+⋮----
+// Transfers funds between accounts instantly
+⋮----
+async function transferFuturesToSpot()
+⋮----
+// Move funds from a Futures wallet to the Kraken Spot wallet.
+// Requires withdrawal permission and settles before the response.
+⋮----
+async function getOrderEvents()
+⋮----
+// Get order history events
+⋮----
+sort: 'desc', // desc = newest first
+opened: true, // Include opened orders
+closed: true, // Include closed orders
+⋮----
+// Response includes:
+// - elements: Array of order events
+// - Order placed, cancelled, rejected, executed events
+// - continuationToken: For pagination
+⋮----
+async function getOrderEventsBySymbol()
+⋮----
+// Filter order events by symbol
+⋮----
+async function getExecutionEvents()
+⋮----
+// Get execution/trade history
+⋮----
+// Response includes for each execution:
+// - execution: Fill details (price, quantity, timestamp)
+// - order: Associated order details
+// - fee: Fee paid
+// - positionSize: Position size after execution
+⋮----
+async function getExecutionEventsBySymbol()
+⋮----
+// Filter executions by symbol
+⋮----
+async function getAccountLog()
+⋮----
+// Get account log (all account activities)
+⋮----
+// Log includes:
+// - futures trade, liquidation, funding rate change
+// - conversions, transfers, settlements
+// - interest payments, fees
+⋮----
+async function getAccountLogFiltered()
+⋮----
+// Filter account log by info types
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// initiateWalletTransfer();
+// transferFuturesToSpot();
+
+================
 File: src/lib/BaseRestClient.ts
 ================
 import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
@@ -7946,6 +7938,9 @@ type ParamsInQueryBodyOrHeader = {
  * Impure, mutates params to remove any values that have a key but are undefined.
  */
 function deleteUndefinedValues(params?: any): void
+⋮----
+/** Copy diagnostic data without retaining credentials or live request objects. */
+function redactErrorData(value: any, seen = new WeakSet<object>()): any
 ⋮----
 export abstract class BaseRestClient
 ⋮----
@@ -8047,6 +8042,9 @@ private async _call(
 //   serverTime: '2025-10-29T15:02:39.341Z',
 // };
 ⋮----
+// Keep useful diagnostics, not Axios adapters, agents or sockets.
+// The original query/body are already included in params above.
+⋮----
 /**
    * @private generic handler to parse request exceptions
    */
@@ -8054,7 +8052,7 @@ parseException(e: any, requestParams: any): unknown
 ⋮----
 // Something happened in setting up the request that triggered an error
 ⋮----
-// request made but no response received
+// Do not expose Axios config/request objects (including signed headers).
 ⋮----
 // The request was made and the server responded with a status code
 // that falls out of the range of 2xx
@@ -8159,146 +8157,6 @@ private async buildRequest(
     params?: ParamsInQueryBodyOrHeader,
     isPublicApi?: boolean,
   ): Promise<AxiosRequestConfig>
-
-================
-File: src/lib/requestUtils.ts
-================
-/**
- * Used to switch how authentication/requests work under the hood
- */
-⋮----
-/** Spot */
-⋮----
-/** Futures */
-⋮----
-/** Institutional */
-⋮----
-/** Partner */
-⋮----
-/** Affiliate reporting */
-⋮----
-export type RestClientType =
-  (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
-⋮----
-/**
- * Kraken decommissioned demo-futures.kraken.com at 13:00 UTC on 14 July 2026.
- * No replacement demo host exists, and Spot never had a testnet.
- */
-⋮----
-export interface RestClientOptions {
-  /** Your API key */
-  apiKey?: string;
-
-  /** Your API secret */
-  apiSecret?: string;
-
-  /**
-   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
-   * There is no replacement demo host, and Spot never had a testnet.
-   *
-   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
-   *
-   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
-   */
-  testnet?: boolean;
-
-  /**
-   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
-   */
-  apiAccessToken?: string;
-
-  /** Default: false. If true, we'll throw errors if any params are undefined */
-  strictParamValidation?: boolean;
-
-  /**
-   * Optionally override API protocol + domain
-   * e.g baseUrl: 'https://api.kraken.com'
-   **/
-  baseUrl?: string;
-
-  /** Default: true. whether to try and post-process request exceptions (and throw them). */
-  parseExceptions?: boolean;
-
-  customTimestampFn?: () => number;
-
-  /**
-   * Enable keep alive for REST API requests (via axios).
-   */
-  keepAlive?: boolean;
-
-  /**
-   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
-   * Only relevant if keepAlive is set to true.
-   * Default: 1000 (defaults comes from https agent)
-   */
-  keepAliveMsecs?: number;
-
-  /**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
-}
-⋮----
-/** Your API key */
-⋮----
-/** Your API secret */
-⋮----
-/**
-   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
-   * There is no replacement demo host, and Spot never had a testnet.
-   *
-   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
-   *
-   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
-   */
-⋮----
-/**
-   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
-   */
-⋮----
-/** Default: false. If true, we'll throw errors if any params are undefined */
-⋮----
-/**
-   * Optionally override API protocol + domain
-   * e.g baseUrl: 'https://api.kraken.com'
-   **/
-⋮----
-/** Default: true. whether to try and post-process request exceptions (and throw them). */
-⋮----
-/**
-   * Enable keep alive for REST API requests (via axios).
-   */
-⋮----
-/**
-   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
-   * Only relevant if keepAlive is set to true.
-   * Default: 1000 (defaults comes from https agent)
-   */
-⋮----
-/**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-⋮----
-export function serializeParams<T extends Record<string, any> | undefined = {}>(
-  params: T,
-  strict_validation: boolean | undefined,
-  encodeValues: boolean,
-  prefixWith: string,
-  repeatArrayValuesAsKVPairs: boolean,
-): string
-⋮----
-// Only prefix if there's a value
-⋮----
-export function isEmptyObject(obj: any, acceptStringIfNotEmpty: boolean)
-⋮----
-export function getRestBaseUrl(
-  restClientOptions: RestClientOptions,
-  restClientType: RestClientType,
-): string
 
 ================
 File: src/types/response/derivatives.types.ts
@@ -9417,6 +9275,152 @@ export type FuturesSelfTradeStrategy =
   | 'CANCEL_MAKER_ANY';
 
 ================
+File: src/lib/requestUtils.ts
+================
+/**
+ * Used to switch how authentication/requests work under the hood
+ */
+⋮----
+/** Spot */
+⋮----
+/** Futures */
+⋮----
+/** Institutional */
+⋮----
+/** Partner */
+⋮----
+/** Affiliate reporting */
+⋮----
+export type RestClientType =
+  (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
+⋮----
+/**
+ * Kraken decommissioned demo-futures.kraken.com at 13:00 UTC on 14 July 2026.
+ * No replacement demo host exists, and Spot never had a testnet.
+ */
+⋮----
+export interface RestClientOptions {
+  /** Your API key */
+  apiKey?: string;
+
+  /** Your API secret */
+  apiSecret?: string;
+
+  /**
+   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
+   * There is no replacement demo host, and Spot never had a testnet.
+   *
+   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
+   *
+   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
+   */
+  testnet?: boolean;
+
+  /**
+   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
+   */
+  apiAccessToken?: string;
+
+  /** Default: false. If true, we'll throw errors if any params are undefined */
+  strictParamValidation?: boolean;
+
+  /**
+   * Optionally override API protocol + domain
+   * e.g baseUrl: 'https://api.kraken.com'
+   **/
+  baseUrl?: string;
+
+  /**
+   * Default: true. Whether to post-process request exceptions (and throw them).
+   * Setting false returns raw errors, which may contain credentials; do not log them directly.
+   */
+  parseExceptions?: boolean;
+
+  customTimestampFn?: () => number;
+
+  /**
+   * Enable keep alive for REST API requests (via axios).
+   */
+  keepAlive?: boolean;
+
+  /**
+   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
+   * Only relevant if keepAlive is set to true.
+   * Default: 1000 (defaults comes from https agent)
+   */
+  keepAliveMsecs?: number;
+
+  /**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
+}
+⋮----
+/** Your API key */
+⋮----
+/** Your API secret */
+⋮----
+/**
+   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
+   * There is no replacement demo host, and Spot never had a testnet.
+   *
+   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
+   *
+   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
+   */
+⋮----
+/**
+   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
+   */
+⋮----
+/** Default: false. If true, we'll throw errors if any params are undefined */
+⋮----
+/**
+   * Optionally override API protocol + domain
+   * e.g baseUrl: 'https://api.kraken.com'
+   **/
+⋮----
+/**
+   * Default: true. Whether to post-process request exceptions (and throw them).
+   * Setting false returns raw errors, which may contain credentials; do not log them directly.
+   */
+⋮----
+/**
+   * Enable keep alive for REST API requests (via axios).
+   */
+⋮----
+/**
+   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
+   * Only relevant if keepAlive is set to true.
+   * Default: 1000 (defaults comes from https agent)
+   */
+⋮----
+/**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+⋮----
+export function serializeParams<T extends Record<string, any> | undefined = {}>(
+  params: T,
+  strict_validation: boolean | undefined,
+  encodeValues: boolean,
+  prefixWith: string,
+  repeatArrayValuesAsKVPairs: boolean,
+): string
+⋮----
+// Only prefix if there's a value
+⋮----
+export function isEmptyObject(obj: any, acceptStringIfNotEmpty: boolean)
+⋮----
+export function getRestBaseUrl(
+  restClientOptions: RestClientOptions,
+  restClientType: RestClientType,
+): string
+
+================
 File: src/types/request/derivatives.types.ts
 ================
 /**
@@ -9758,6 +9762,551 @@ export interface FuturesGetAnalyticsParams {
 since: number; // Epoch time in seconds (required)
 interval: 60 | 300 | 900 | 1800 | 3600 | 14400 | 43200 | 86400 | 604800; // Resolution in seconds (required)
 to?: number; // Epoch time in seconds, default now
+
+================
+File: src/types/request/spot.types.ts
+================
+/**
+ * Market Data
+ */
+⋮----
+export interface SpotGetAssetInfoParams {
+  asset?: string;
+  aclass?: 'currency' | 'tokenized_asset';
+  /** Include tokenized asset SPV entries. Defaults to true; ignored when asset is specified. */
+  include_spv?: boolean;
+}
+⋮----
+/** Include tokenized asset SPV entries. Defaults to true; ignored when asset is specified. */
+⋮----
+export interface SpotGetAssetPairsParams {
+  pair?: string;
+  aclass_base?: 'currency' | 'tokenized_asset';
+  info?: 'info' | 'leverage' | 'fees' | 'margin';
+  country_code?: string;
+  execution_venue?: string;
+  /** Include tokenized asset SPV entries. Defaults to true; ignored when pair is specified. */
+  include_spv?: boolean;
+}
+⋮----
+/** Include tokenized asset SPV entries. Defaults to true; ignored when pair is specified. */
+⋮----
+export interface SpotGetOHLCParams {
+  pair: string;
+  interval?: 1 | 5 | 15 | 30 | 60 | 240 | 1440 | 10080 | 21600;
+  since?: number;
+  asset_class?: 'tokenized_asset';
+}
+⋮----
+export interface SpotGetOrderBookParams {
+  pair: string;
+  count?: number;
+  asset_class?: 'tokenized_asset';
+}
+⋮----
+export interface SpotGetGroupedBookParams {
+  pair: string;
+  depth?: 10 | 25 | 100 | 250 | 1000;
+  grouping?: 1 | 5 | 10 | 25 | 50 | 100 | 250 | 500 | 1000;
+}
+⋮----
+export interface SpotGetLevel3Params {
+  pair: string;
+  depth?: 0 | 10 | 25 | 100 | 250 | 1000;
+}
+⋮----
+export interface SpotTradeVolumePairInput {
+  asset: string;
+  aclass:
+    | 'currency'
+    | 'forex'
+    | 'equity'
+    | 'equity_pair'
+    | 'nft'
+    | 'derivatives'
+    | 'tokenized_asset'
+    | 'futures_contract';
+}
+⋮----
+export interface SpotGetTradingVolumeParams {
+  pair?: string | SpotTradeVolumePairInput[];
+  fee_schedule?: boolean;
+  rebase_multiplier?: 'rebased' | 'base';
+}
+⋮----
+export interface SpotGetRecentTradesParams {
+  pair: string;
+  since?: string;
+  count?: number;
+  asset_class?: 'tokenized_asset';
+}
+⋮----
+export interface SpotGetRecentSpreadsParams {
+  pair: string;
+  since?: number;
+  asset_class?: 'tokenized_asset';
+}
+⋮----
+/**
+ * Account Data
+ */
+⋮----
+export interface SpotGetAccountBalanceParams {
+  rebase_multiplier?: 'rebased' | 'base';
+  account_id?: string;
+}
+⋮----
+export interface SpotGetApiKeyInfoParams {
+  otp?: string;
+}
+⋮----
+export interface SpotGetOpenOrdersParams {
+  trades?: boolean;
+  userref?: number;
+  cl_ord_id?: string;
+  consolidate_taker?: boolean;
+  with_cursor?: boolean;
+  limit?: number;
+  cursor?: string;
+  rebase_multiplier?: 'rebased' | 'base';
+  account_id?: string;
+}
+⋮----
+export interface SpotGetClosedOrdersParams {
+  trades?: boolean;
+  userref?: number;
+  cl_ord_id?: string;
+  start?: number;
+  end?: number;
+  /** @deprecated 30 Sep 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
+  ofs?: number;
+  with_cursor?: boolean;
+  cursor?: string;
+  closetime?: 'open' | 'close' | 'both';
+  consolidate_taker?: boolean;
+  without_count?: boolean;
+  rebase_multiplier?: 'rebased' | 'base';
+  account_id?: string;
+}
+⋮----
+/** @deprecated 30 Sep 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
+⋮----
+export interface SpotQueryOrdersParams {
+  trades?: boolean;
+  userref?: number;
+  txid: string;
+  cl_ord_id?: string;
+  consolidate_taker?: boolean;
+  rebase_multiplier?: 'rebased' | 'base';
+  account_id?: string;
+}
+⋮----
+export interface SpotGetTradesHistoryParams {
+  type?:
+    | 'all'
+    | 'any position'
+    | 'closed position'
+    | 'closing position'
+    | 'no position';
+  trades?: boolean;
+  start?: number;
+  end?: number;
+  /** @deprecated 30 Sep 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
+  ofs?: number;
+  with_cursor?: boolean;
+  cursor?: string;
+  consolidate_taker?: boolean;
+  ledgers?: boolean;
+  rebase_multiplier?: 'rebased' | 'base';
+  pair?: string;
+  account_id?: string;
+  aclass?:
+    | 'forex'
+    | 'equity_pair'
+    | 'futures_contract'
+    | 'synthetic_pair'
+    | 'external_pair';
+  limit?: number;
+}
+⋮----
+/** @deprecated 30 Sep 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
+⋮----
+export interface SpotQueryTradesParams {
+  txid: string;
+  trades?: boolean;
+  ledgers?: boolean;
+  rebase_multiplier?: 'rebased' | 'base';
+  account_id?: string;
+}
+⋮----
+export interface SpotGetOpenPositionsParams {
+  txid?: string;
+  docalcs?: boolean;
+  consolidation?: 'market';
+  rebase_multiplier?: 'rebased' | 'base';
+  account_id?: string;
+}
+⋮----
+export interface SpotGetLedgersInfoParams {
+  account_id?: string;
+  asset?: string | SpotTradeVolumePairInput[];
+  /** @deprecated 30 Sep 2026. Use the { asset, aclass } list form of asset. */
+  aclass?: string;
+  type?:
+    | 'all'
+    | 'trade'
+    | 'deposit'
+    | 'withdrawal'
+    | 'transfer'
+    | 'margin'
+    | 'adjustment'
+    | 'rollover'
+    | 'credit'
+    | 'settled'
+    | 'staking'
+    | 'dividend'
+    | 'sale'
+    | 'nft_rebate';
+  start?: number;
+  end?: number;
+  /** @deprecated 6 Oct 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
+  ofs?: number;
+  with_cursor?: boolean;
+  cursor?: string;
+  without_count?: boolean;
+  rebase_multiplier?: 'rebased' | 'base';
+}
+⋮----
+/** @deprecated 30 Sep 2026. Use the { asset, aclass } list form of asset. */
+⋮----
+/** @deprecated 6 Oct 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
+⋮----
+export interface SpotQueryLedgersParams {
+  id: string;
+  /** @deprecated 30 Sep 2026. Do not rely on this parameter. */
+  trades?: boolean;
+  rebase_multiplier?: 'rebased' | 'base';
+  account_id?: string;
+}
+⋮----
+/** @deprecated 30 Sep 2026. Do not rely on this parameter. */
+⋮----
+export interface SpotRequestExportReportParams {
+  report: 'trades' | 'ledgers';
+  format?: 'CSV' | 'TSV';
+  description: string;
+  fields?: string;
+  starttm?: number;
+  endtm?: number;
+}
+⋮----
+/**
+ * Trading
+ */
+⋮----
+export interface SpotSubmitOrderParams {
+  userref?: number;
+  cl_ord_id?: string;
+  ordertype:
+    | 'market'
+    | 'limit'
+    | 'iceberg'
+    | 'stop-loss'
+    | 'take-profit'
+    | 'stop-loss-limit'
+    | 'take-profit-limit'
+    | 'trailing-stop'
+    | 'trailing-stop-limit'
+    | 'settle-position';
+  type: 'buy' | 'sell';
+  volume: string;
+  displayvol?: string;
+  pair: string;
+  asset_class?: 'tokenized_asset';
+  price?: string;
+  price2?: string;
+  trigger?: 'index' | 'last';
+  leverage?: string;
+  reduce_only?: boolean;
+  stptype?: 'cancel-newest' | 'cancel-oldest' | 'cancel-both';
+  oflags?: string;
+  timeinforce?: 'GTC' | 'IOC' | 'GTD' | 'FOK';
+  starttm?: string;
+  expiretm?: string;
+  'close[ordertype]'?: string;
+  'close[price]'?: string;
+  'close[price2]'?: string;
+  deadline?: string;
+  validate?: boolean;
+  broker?: string;
+}
+⋮----
+export interface SpotAmendOrderParams {
+  txid?: string;
+  cl_ord_id?: string;
+  order_qty?: string;
+  display_qty?: string;
+  limit_price?: string;
+  trigger_price?: string;
+  pair?: string;
+  post_only?: boolean;
+  deadline?: string;
+}
+⋮----
+export interface SpotBatchOrderItem {
+  userref?: number;
+  cl_ord_id?: string;
+  ordertype:
+    | 'market'
+    | 'limit'
+    | 'iceberg'
+    | 'stop-loss'
+    | 'take-profit'
+    | 'stop-loss-limit'
+    | 'take-profit-limit'
+    | 'trailing-stop'
+    | 'trailing-stop-limit'
+    | 'settle-position';
+  type: 'buy' | 'sell';
+  volume: string;
+  displayvol?: string;
+  price?: string;
+  price2?: string;
+  trigger?: 'index' | 'last';
+  leverage?: string;
+  reduce_only?: boolean;
+  stptype?: 'cancel-newest' | 'cancel-oldest' | 'cancel-both';
+  oflags?: string;
+  timeinforce?: 'GTC' | 'IOC' | 'GTD' | 'FOK';
+  starttm?: string;
+  expiretm?: string;
+  close?: {
+    ordertype?: string;
+    price?: string;
+    price2?: string;
+  };
+}
+⋮----
+export interface SpotSubmitOrderBatchParams {
+  orders: SpotBatchOrderItem[];
+  pair: string;
+  asset_class?: 'tokenized_asset';
+  broker?: string;
+  deadline?: string;
+  validate?: boolean;
+}
+⋮----
+/**
+ * Algo Trading
+ */
+⋮----
+export interface SpotSubmitStrategyParams {
+  strategy_type: 'twap';
+  symbol: string;
+  asset_class: 'forex';
+  side: 'buy' | 'sell';
+  volume: string;
+  ordertype: 'market' | 'limit';
+  price?: string; // Required for limit; must be omitted for market.
+  starttm?: string;
+  expiretm: string;
+  validate?: boolean;
+}
+⋮----
+price?: string; // Required for limit; must be omitted for market.
+⋮----
+export interface SpotGetClosedStrategiesParams {
+  asset_class?: 'forex' | 'tokenized_asset' | 'synthetic_pair';
+  strategy_type?: 'twap';
+  status?: 'closed' | 'expired' | 'cancelled';
+  start?: number;
+  end?: number;
+  query_time_mode?: 'open' | 'close' | 'both';
+  limit?: number;
+  cursor?: string;
+}
+⋮----
+/**
+ * Funding
+ */
+⋮----
+export interface SpotGetDepositMethodsParams {
+  asset: string;
+  aclass?: 'currency' | 'tokenized_asset';
+  rebase_multiplier?: 'rebased' | 'base';
+}
+⋮----
+export interface SpotGetDepositAddressesParams {
+  asset: string;
+  aclass?: 'currency' | 'tokenized_asset';
+  method: string;
+  new?: boolean;
+  amount?: string | number;
+}
+⋮----
+export interface SpotGetDepositStatusParams {
+  asset?: string;
+  aclass?: 'currency' | 'tokenized_asset';
+  method?: string;
+  start?: string;
+  end?: string;
+  cursor?: boolean | string;
+  limit?: number;
+  rebase_multiplier?: 'rebased' | 'base';
+}
+⋮----
+export interface SpotGetWithdrawalMethodsParams {
+  asset?: string;
+  aclass?: 'currency' | 'tokenized_asset';
+  network?: string;
+  rebase_multiplier?: 'rebased' | 'base';
+}
+⋮----
+export interface SpotGetWithdrawalAddressesParams {
+  asset?: string;
+  aclass?: 'currency' | 'tokenized_asset';
+  method?: string;
+  key?: string;
+  verified?: boolean;
+}
+⋮----
+export interface SpotGetWithdrawalInfoParams {
+  asset: string;
+  key: string;
+  amount: string;
+}
+⋮----
+export interface SpotWithdrawFundsParams {
+  asset: string;
+  aclass?: 'currency' | 'tokenized_asset';
+  key: string;
+  address?: string;
+  amount: string;
+  max_fee?: string;
+  rebase_multiplier?: 'rebased' | 'base';
+}
+⋮----
+export interface SpotGetWithdrawalsStatusParams {
+  asset?: string;
+  aclass?: 'currency' | 'tokenized_asset';
+  method?: string;
+  start?: string;
+  end?: string;
+  cursor?: boolean | string;
+  limit?: number;
+  rebase_multiplier?: 'rebased' | 'base';
+}
+⋮----
+export interface SpotWalletTransferParams {
+  asset: string;
+  from: 'Spot Wallet';
+  to: 'Futures Wallet';
+  amount: string;
+}
+⋮----
+/**
+ * Subaccounts
+ */
+⋮----
+export interface SpotAccountTransferParams {
+  asset: string;
+  asset_class?: 'currency' | 'tokenized_asset';
+  amount: string;
+  from: string;
+  to: string;
+}
+⋮----
+/**
+ * Earn
+ */
+⋮----
+export interface SpotListEarnStrategiesParams {
+  ascending?: boolean;
+  asset?: string;
+  cursor?: string;
+  limit?: number;
+  lock_type?: ('flex' | 'bonded' | 'timed' | 'instant')[];
+}
+⋮----
+export interface SpotListEarnAllocationsParams {
+  ascending?: boolean;
+  converted_asset?: string;
+  hide_zero_allocations?: boolean;
+}
+⋮----
+/**
+ * Transparency
+ */
+⋮----
+export interface SpotGetPostTradeDataParams {
+  symbol?: string;
+  from_ts?: string;
+  to_ts?: string;
+  count?: number;
+}
+⋮----
+/**
+ * OAuth
+ */
+⋮----
+export interface OauthGetAccessTokenParams {
+  grant_type: 'authorization_code' | 'refresh_token';
+  code?: string; // Required if grant_type = authorization_code
+  redirect_uri?: string; // Required if grant_type = authorization_code
+  refresh_token?: string; // Required if grant_type = refresh_token
+}
+⋮----
+code?: string; // Required if grant_type = authorization_code
+redirect_uri?: string; // Required if grant_type = authorization_code
+refresh_token?: string; // Required if grant_type = refresh_token
+⋮----
+export interface OauthCreateFastApiKeyParams {
+  api_key_name: string; // max 32 chars
+  ip_allowlist: string[];
+  nonce_window?: number;
+  permissions: {
+    export_data?: boolean;
+    funds_add?: boolean;
+    funds_earn?: boolean;
+    funds_query?: boolean;
+    funds_withdraw?: boolean;
+    ledger_query?: boolean;
+    trades_close?: boolean;
+    trades_modify?: boolean;
+    trades_query_closed?: boolean;
+    trades_query_open?: boolean;
+  };
+  query_from?: number;
+  query_to?: number;
+  valid_until?: number;
+}
+⋮----
+api_key_name: string; // max 32 chars
+⋮----
+export interface OauthUpdateFastApiKeyParams {
+  new_api_key_name?: string; // max 32 chars
+  api_key_name: string; // max 32 chars
+  ip_allowlist: string[];
+  nonce_window?: number;
+  permissions: {
+    export_data?: boolean;
+    funds_add?: boolean;
+    funds_earn?: boolean;
+    funds_query?: boolean;
+    funds_withdraw?: boolean;
+    ledger_query?: boolean;
+    trades_close?: boolean;
+    trades_modify?: boolean;
+    trades_query_closed?: boolean;
+    trades_query_open?: boolean;
+  };
+  query_from?: number;
+  query_to?: number;
+  valid_until?: number;
+}
+⋮----
+new_api_key_name?: string; // max 32 chars
+api_key_name: string; // max 32 chars
 
 ================
 File: src/types/response/spot.types.ts
@@ -10382,19 +10931,19 @@ export interface SpotTradeVolume {
 }
 ⋮----
 export interface SpotApiKeyInfo {
-  apiKeyName: string;
-  apiKey: string;
+  api_key_name: string;
+  api_key: string;
   nonce: string;
-  nonceWindow: number;
+  nonce_window: string;
   permissions: string[];
   iban: string;
-  validUntil: string;
-  queryFrom: string;
-  queryTo: string;
-  createdTime: string;
-  modifiedTime: string;
-  ipAllowlist: string[];
-  lastUsed: string | null;
+  valid_until: string;
+  query_from: string;
+  query_to: string;
+  created_time: string;
+  modified_time: string;
+  ip_allowlist: string[];
+  last_used: string | null;
 }
 ⋮----
 export interface SpotRequestExportReportResponse {
@@ -10766,551 +11315,6 @@ export interface OauthCreateFastApiKeyResponse {
 }
 ⋮----
 secret: string; // Only returned on creation
-
-================
-File: src/types/request/spot.types.ts
-================
-/**
- * Market Data
- */
-⋮----
-export interface SpotGetAssetInfoParams {
-  asset?: string;
-  aclass?: 'currency' | 'tokenized_asset';
-  /** Include tokenized asset SPV entries. Defaults to true; ignored when asset is specified. */
-  include_spv?: boolean;
-}
-⋮----
-/** Include tokenized asset SPV entries. Defaults to true; ignored when asset is specified. */
-⋮----
-export interface SpotGetAssetPairsParams {
-  pair?: string;
-  aclass_base?: 'currency' | 'tokenized_asset';
-  info?: 'info' | 'leverage' | 'fees' | 'margin';
-  country_code?: string;
-  execution_venue?: string;
-  /** Include tokenized asset SPV entries. Defaults to true; ignored when pair is specified. */
-  include_spv?: boolean;
-}
-⋮----
-/** Include tokenized asset SPV entries. Defaults to true; ignored when pair is specified. */
-⋮----
-export interface SpotGetOHLCParams {
-  pair: string;
-  interval?: 1 | 5 | 15 | 30 | 60 | 240 | 1440 | 10080 | 21600;
-  since?: number;
-  asset_class?: 'tokenized_asset';
-}
-⋮----
-export interface SpotGetOrderBookParams {
-  pair: string;
-  count?: number;
-  asset_class?: 'tokenized_asset';
-}
-⋮----
-export interface SpotGetGroupedBookParams {
-  pair: string;
-  depth?: 10 | 25 | 100 | 250 | 1000;
-  grouping?: 1 | 5 | 10 | 25 | 50 | 100 | 250 | 500 | 1000;
-}
-⋮----
-export interface SpotGetLevel3Params {
-  pair: string;
-  depth?: 0 | 10 | 25 | 100 | 250 | 1000;
-}
-⋮----
-export interface SpotTradeVolumePairInput {
-  asset: string;
-  aclass:
-    | 'currency'
-    | 'forex'
-    | 'equity'
-    | 'equity_pair'
-    | 'nft'
-    | 'derivatives'
-    | 'tokenized_asset'
-    | 'futures_contract';
-}
-⋮----
-export interface SpotGetTradingVolumeParams {
-  pair?: string | SpotTradeVolumePairInput[];
-  fee_schedule?: boolean;
-  rebase_multiplier?: 'rebased' | 'base';
-}
-⋮----
-export interface SpotGetRecentTradesParams {
-  pair: string;
-  since?: string;
-  count?: number;
-  asset_class?: 'tokenized_asset';
-}
-⋮----
-export interface SpotGetRecentSpreadsParams {
-  pair: string;
-  since?: number;
-  asset_class?: 'tokenized_asset';
-}
-⋮----
-/**
- * Account Data
- */
-⋮----
-export interface SpotGetAccountBalanceParams {
-  rebase_multiplier?: 'rebased' | 'base';
-  account_id?: string;
-}
-⋮----
-export interface SpotGetApiKeyInfoParams {
-  otp?: string;
-}
-⋮----
-export interface SpotGetOpenOrdersParams {
-  trades?: boolean;
-  userref?: number;
-  cl_ord_id?: string;
-  consolidate_taker?: boolean;
-  with_cursor?: boolean;
-  limit?: number;
-  cursor?: string;
-  rebase_multiplier?: 'rebased' | 'base';
-  account_id?: string;
-}
-⋮----
-export interface SpotGetClosedOrdersParams {
-  trades?: boolean;
-  userref?: number;
-  cl_ord_id?: string;
-  start?: number;
-  end?: number;
-  /** @deprecated 30 Sep 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
-  ofs?: number;
-  with_cursor?: boolean;
-  cursor?: string;
-  closetime?: 'open' | 'close' | 'both';
-  consolidate_taker?: boolean;
-  without_count?: boolean;
-  rebase_multiplier?: 'rebased' | 'base';
-  account_id?: string;
-}
-⋮----
-/** @deprecated 30 Sep 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
-⋮----
-export interface SpotQueryOrdersParams {
-  trades?: boolean;
-  userref?: number;
-  txid: string;
-  cl_ord_id?: string;
-  consolidate_taker?: boolean;
-  rebase_multiplier?: 'rebased' | 'base';
-  account_id?: string;
-}
-⋮----
-export interface SpotGetTradesHistoryParams {
-  type?:
-    | 'all'
-    | 'any position'
-    | 'closed position'
-    | 'closing position'
-    | 'no position';
-  trades?: boolean;
-  start?: number;
-  end?: number;
-  /** @deprecated 30 Sep 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
-  ofs?: number;
-  with_cursor?: boolean;
-  cursor?: string;
-  consolidate_taker?: boolean;
-  ledgers?: boolean;
-  rebase_multiplier?: 'rebased' | 'base';
-  pair?: string;
-  account_id?: string;
-  aclass?:
-    | 'forex'
-    | 'equity_pair'
-    | 'futures_contract'
-    | 'synthetic_pair'
-    | 'external_pair';
-  limit?: number;
-}
-⋮----
-/** @deprecated 30 Sep 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
-⋮----
-export interface SpotQueryTradesParams {
-  txid: string;
-  trades?: boolean;
-  ledgers?: boolean;
-  rebase_multiplier?: 'rebased' | 'base';
-  account_id?: string;
-}
-⋮----
-export interface SpotGetOpenPositionsParams {
-  txid?: string;
-  docalcs?: boolean;
-  consolidation?: 'market';
-  rebase_multiplier?: 'rebased' | 'base';
-  account_id?: string;
-}
-⋮----
-export interface SpotGetLedgersInfoParams {
-  account_id?: string;
-  asset?: string | SpotTradeVolumePairInput[];
-  /** @deprecated 30 Sep 2026. Use the { asset, aclass } list form of asset. */
-  aclass?: string;
-  type?:
-    | 'all'
-    | 'trade'
-    | 'deposit'
-    | 'withdrawal'
-    | 'transfer'
-    | 'margin'
-    | 'adjustment'
-    | 'rollover'
-    | 'credit'
-    | 'settled'
-    | 'staking'
-    | 'dividend'
-    | 'sale'
-    | 'nft_rebate';
-  start?: number;
-  end?: number;
-  /** @deprecated 6 Oct 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
-  ofs?: number;
-  with_cursor?: boolean;
-  cursor?: string;
-  without_count?: boolean;
-  rebase_multiplier?: 'rebased' | 'base';
-}
-⋮----
-/** @deprecated 30 Sep 2026. Use the { asset, aclass } list form of asset. */
-⋮----
-/** @deprecated 6 Oct 2026. Use with_cursor and cursor. Must be absent or 0 when with_cursor is true. */
-⋮----
-export interface SpotQueryLedgersParams {
-  id: string;
-  /** @deprecated 30 Sep 2026. Do not rely on this parameter. */
-  trades?: boolean;
-  rebase_multiplier?: 'rebased' | 'base';
-  account_id?: string;
-}
-⋮----
-/** @deprecated 30 Sep 2026. Do not rely on this parameter. */
-⋮----
-export interface SpotRequestExportReportParams {
-  report: 'trades' | 'ledgers';
-  format?: 'CSV' | 'TSV';
-  description: string;
-  fields?: string;
-  starttm?: number;
-  endtm?: number;
-}
-⋮----
-/**
- * Trading
- */
-⋮----
-export interface SpotSubmitOrderParams {
-  userref?: number;
-  cl_ord_id?: string;
-  ordertype:
-    | 'market'
-    | 'limit'
-    | 'iceberg'
-    | 'stop-loss'
-    | 'take-profit'
-    | 'stop-loss-limit'
-    | 'take-profit-limit'
-    | 'trailing-stop'
-    | 'trailing-stop-limit'
-    | 'settle-position';
-  type: 'buy' | 'sell';
-  volume: string;
-  displayvol?: string;
-  pair: string;
-  asset_class?: 'tokenized_asset';
-  price?: string;
-  price2?: string;
-  trigger?: 'index' | 'last';
-  leverage?: string;
-  reduce_only?: boolean;
-  stptype?: 'cancel-newest' | 'cancel-oldest' | 'cancel-both';
-  oflags?: string;
-  timeinforce?: 'GTC' | 'IOC' | 'GTD' | 'FOK';
-  starttm?: string;
-  expiretm?: string;
-  'close[ordertype]'?: string;
-  'close[price]'?: string;
-  'close[price2]'?: string;
-  deadline?: string;
-  validate?: boolean;
-  broker?: string;
-}
-⋮----
-export interface SpotAmendOrderParams {
-  txid?: string;
-  cl_ord_id?: string;
-  order_qty?: string;
-  display_qty?: string;
-  limit_price?: string;
-  trigger_price?: string;
-  pair?: string;
-  post_only?: boolean;
-  deadline?: string;
-}
-⋮----
-export interface SpotBatchOrderItem {
-  userref?: number;
-  cl_ord_id?: string;
-  ordertype:
-    | 'market'
-    | 'limit'
-    | 'iceberg'
-    | 'stop-loss'
-    | 'take-profit'
-    | 'stop-loss-limit'
-    | 'take-profit-limit'
-    | 'trailing-stop'
-    | 'trailing-stop-limit'
-    | 'settle-position';
-  type: 'buy' | 'sell';
-  volume: string;
-  displayvol?: string;
-  price?: string;
-  price2?: string;
-  trigger?: 'index' | 'last';
-  leverage?: string;
-  reduce_only?: boolean;
-  stptype?: 'cancel-newest' | 'cancel-oldest' | 'cancel-both';
-  oflags?: string;
-  timeinforce?: 'GTC' | 'IOC' | 'GTD' | 'FOK';
-  starttm?: string;
-  expiretm?: string;
-  close?: {
-    ordertype?: string;
-    price?: string;
-    price2?: string;
-  };
-}
-⋮----
-export interface SpotSubmitOrderBatchParams {
-  orders: SpotBatchOrderItem[];
-  pair: string;
-  asset_class?: 'tokenized_asset';
-  broker?: string;
-  deadline?: string;
-  validate?: boolean;
-}
-⋮----
-/**
- * Algo Trading
- */
-⋮----
-export interface SpotSubmitStrategyParams {
-  strategy_type: 'twap';
-  symbol: string;
-  asset_class: 'forex';
-  side: 'buy' | 'sell';
-  volume: string;
-  ordertype: 'market' | 'limit';
-  price?: string; // Required for limit; must be omitted for market.
-  starttm?: string;
-  expiretm: string;
-  validate?: boolean;
-}
-⋮----
-price?: string; // Required for limit; must be omitted for market.
-⋮----
-export interface SpotGetClosedStrategiesParams {
-  asset_class?: 'forex' | 'tokenized_asset' | 'synthetic_pair';
-  strategy_type?: 'twap';
-  status?: 'closed' | 'expired' | 'cancelled';
-  start?: number;
-  end?: number;
-  query_time_mode?: 'open' | 'close' | 'both';
-  limit?: number;
-  cursor?: string;
-}
-⋮----
-/**
- * Funding
- */
-⋮----
-export interface SpotGetDepositMethodsParams {
-  asset: string;
-  aclass?: 'currency' | 'tokenized_asset';
-  rebase_multiplier?: 'rebased' | 'base';
-}
-⋮----
-export interface SpotGetDepositAddressesParams {
-  asset: string;
-  aclass?: 'currency' | 'tokenized_asset';
-  method: string;
-  new?: boolean;
-  amount?: string | number;
-}
-⋮----
-export interface SpotGetDepositStatusParams {
-  asset?: string;
-  aclass?: 'currency' | 'tokenized_asset';
-  method?: string;
-  start?: string;
-  end?: string;
-  cursor?: boolean | string;
-  limit?: number;
-  rebase_multiplier?: 'rebased' | 'base';
-}
-⋮----
-export interface SpotGetWithdrawalMethodsParams {
-  asset?: string;
-  aclass?: 'currency' | 'tokenized_asset';
-  network?: string;
-  rebase_multiplier?: 'rebased' | 'base';
-}
-⋮----
-export interface SpotGetWithdrawalAddressesParams {
-  asset?: string;
-  aclass?: 'currency' | 'tokenized_asset';
-  method?: string;
-  key?: string;
-  verified?: boolean;
-}
-⋮----
-export interface SpotGetWithdrawalInfoParams {
-  asset: string;
-  key: string;
-  amount: string;
-}
-⋮----
-export interface SpotWithdrawFundsParams {
-  asset: string;
-  aclass?: 'currency' | 'tokenized_asset';
-  key: string;
-  address?: string;
-  amount: string;
-  max_fee?: string;
-  rebase_multiplier?: 'rebased' | 'base';
-}
-⋮----
-export interface SpotGetWithdrawalsStatusParams {
-  asset?: string;
-  aclass?: 'currency' | 'tokenized_asset';
-  method?: string;
-  start?: string;
-  end?: string;
-  cursor?: boolean | string;
-  limit?: number;
-  rebase_multiplier?: 'rebased' | 'base';
-}
-⋮----
-export interface SpotWalletTransferParams {
-  asset: string;
-  from: 'Spot Wallet';
-  to: 'Futures Wallet';
-  amount: string;
-}
-⋮----
-/**
- * Subaccounts
- */
-⋮----
-export interface SpotAccountTransferParams {
-  asset: string;
-  asset_class?: 'currency' | 'tokenized_asset';
-  amount: string;
-  from: string;
-  to: string;
-}
-⋮----
-/**
- * Earn
- */
-⋮----
-export interface SpotListEarnStrategiesParams {
-  ascending?: boolean;
-  asset?: string;
-  cursor?: string;
-  limit?: number;
-  lock_type?: ('flex' | 'bonded' | 'timed' | 'instant')[];
-}
-⋮----
-export interface SpotListEarnAllocationsParams {
-  ascending?: boolean;
-  converted_asset?: string;
-  hide_zero_allocations?: boolean;
-}
-⋮----
-/**
- * Transparency
- */
-⋮----
-export interface SpotGetPostTradeDataParams {
-  symbol?: string;
-  from_ts?: string;
-  to_ts?: string;
-  count?: number;
-}
-⋮----
-/**
- * OAuth
- */
-⋮----
-export interface OauthGetAccessTokenParams {
-  grant_type: 'authorization_code' | 'refresh_token';
-  code?: string; // Required if grant_type = authorization_code
-  redirect_uri?: string; // Required if grant_type = authorization_code
-  refresh_token?: string; // Required if grant_type = refresh_token
-}
-⋮----
-code?: string; // Required if grant_type = authorization_code
-redirect_uri?: string; // Required if grant_type = authorization_code
-refresh_token?: string; // Required if grant_type = refresh_token
-⋮----
-export interface OauthCreateFastApiKeyParams {
-  api_key_name: string; // max 32 chars
-  ip_allowlist: string[];
-  nonce_window?: number;
-  permissions: {
-    export_data?: boolean;
-    funds_add?: boolean;
-    funds_earn?: boolean;
-    funds_query?: boolean;
-    funds_withdraw?: boolean;
-    ledger_query?: boolean;
-    trades_close?: boolean;
-    trades_modify?: boolean;
-    trades_query_closed?: boolean;
-    trades_query_open?: boolean;
-  };
-  query_from?: number;
-  query_to?: number;
-  valid_until?: number;
-}
-⋮----
-api_key_name: string; // max 32 chars
-⋮----
-export interface OauthUpdateFastApiKeyParams {
-  new_api_key_name?: string; // max 32 chars
-  api_key_name: string; // max 32 chars
-  ip_allowlist: string[];
-  nonce_window?: number;
-  permissions: {
-    export_data?: boolean;
-    funds_add?: boolean;
-    funds_earn?: boolean;
-    funds_query?: boolean;
-    funds_withdraw?: boolean;
-    ledger_query?: boolean;
-    trades_close?: boolean;
-    trades_modify?: boolean;
-    trades_query_closed?: boolean;
-    trades_query_open?: boolean;
-  };
-  query_from?: number;
-  query_to?: number;
-  valid_until?: number;
-}
-⋮----
-new_api_key_name?: string; // max 32 chars
-api_key_name: string; // max 32 chars
 
 ================
 File: src/DerivativesClient.ts
@@ -11950,7 +11954,7 @@ getTransferAssets(): Promise<
    * Initiate wallet transfer
    *
    * Transfers funds between Futures cash/margin wallets, including margin accounts with the same collateral currency.
-   * From 12 November 2026, also transfers between any Futures wallet and the Kraken Spot wallet by passing `spot` as fromAccount or toAccount.
+   * From 19 November 2026, also transfers between any Futures wallet and the Kraken Spot wallet by passing `spot` as fromAccount or toAccount.
    * Transfers to or from Spot settle before the response, require an API key with withdrawal permission, and are only available to accounts linked to a Kraken account.
    * Costs 100 rate-limit units for Spot transfers, or 10 between Futures wallets.
    * Possible errors include insufficientFunds, invalidAmount, invalidUnit, invalidCurrency, and transferFailed.
@@ -15110,13 +15114,16 @@ A raw `ws` socket leaves reconnect, liveness, resubscribe, and auth to you. `Web
 - Heartbeats (native ping/pong, plus Kraken `heartbeat` / `pong` frames) so a silent socket is treated as dead and reconnected.
 - Private auth: Spot WebSocket tokens are fetched from REST, cached, and refreshed before they expire. Futures private streams use the signed challenge flow, and a reconnect re-authenticates.
 
-Kraken book payloads include a checksum. This SDK does not validate it. [Spot orderbook over WebSocket](#spot-orderbook-over-websocket) keeps a local book and checks that checksum.
+Keep a validated local book with the [local orderbook example](./examples/Spot/WebSockets/orderbookLocalWs.ts): it applies snapshots and updates, checks the CRC32 checksum and resubscribes on a mismatch.
 
 ```javascript
 import { WebsocketClient } from '@siebly/kraken-api';
 const ws = new WebsocketClient();
 ws.on('message', (data) => console.log(data));
-ws.subscribe({ topic: 'ticker', payload: { symbol: ['BTC/USD'] } }, 'spotPublicV2');
+ws.subscribe(
+  { topic: 'ticker', payload: { symbol: ['BTC/USD'] } },
+  'spotPublicV2',
+);
 ```
 
 ### Spot orderbook over WebSocket
