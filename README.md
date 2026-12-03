@@ -19,7 +19,9 @@
 
 [1]: https://www.npmjs.com/package/@siebly/kraken-api
 
-Complete & robust JavaScript & Node.js SDK for the Kraken REST APIs and WebSockets:
+Complete & robust JavaScript & Node.js SDK for the Kraken REST APIs and WebSockets.
+
+Take a look at our dedicated [Kraken API quickstart guides for major frameworks and JavaScript runtimes](#frameworks--quickstart-guides).
 
 - Professional, robust & performant Kraken SDK with extensive production use in live trading environments.
 - Complete integration with all Kraken REST APIs and WebSockets.
@@ -45,6 +47,7 @@ Complete & robust JavaScript & Node.js SDK for the Kraken REST APIs and WebSocke
 ## Table of Contents
 
 - [Installation](#installation)
+  - [Frameworks & Quickstart Guides](#frameworks--quickstart-guides)
 - [Examples](#examples)
 - [Issues & Discussion](#issues--discussion)
 - [Related Projects](#related-projects)
@@ -65,7 +68,10 @@ Complete & robust JavaScript & Node.js SDK for the Kraken REST APIs and WebSocke
     - [Unified WebSocket API](#unified-websocket-api)
 - [Customise Logging](#customise-logging)
 - [Browser/Frontend Usage](#browserfrontend-usage)
-  - [Webpack](#webpack)
+  - [Vite and React](#vite-and-react)
+  - [Next.js and server-side requests](#nextjs-and-server-side-requests)
+  - [React Native and Expo](#react-native-and-expo)
+  - [Standalone Webpack bundle](#standalone-webpack-bundle)
 - [LLMs & AI](#use-with-llms--ai)
 - [Used By](#used-by)
 - [Contributions & Thanks](#contributions--thanks)
@@ -79,6 +85,20 @@ npm install --save @siebly/kraken-api
 ```
 
 The unscoped npm package `kraken-api` is a different package. It is not this SDK.
+
+### Frameworks & Quickstart Guides
+
+Our complete Kraken SDK supports all the major JavaScript runtimes. For maximum convenience, we've included guides to quickly get you started with the most popular runtimes. If you're not sure how to use this SDK with a runtime or framework not listed here, feel free to [open an issue on GitHub](https://github.com/sieblyio/kraken-api/issues).
+
+| Runtime                    | Details                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend (trading bots)     | Using [Node.js and JavaScript](https://sieblyio.github.io/docs/kraken/environments/node.html), [Node.js and TypeScript](https://sieblyio.github.io/docs/kraken/environments/typescript.html), [Bun](https://sieblyio.github.io/docs/kraken/environments/bun.html), or [Deno](https://sieblyio.github.io/docs/kraken/environments/deno.html). This is the recommendation for algorithmic trading systems. |
+| Frontend / Web Development | Using [React with Vite](https://sieblyio.github.io/docs/kraken/environments/react.html) or [Vite with plain JavaScript](https://sieblyio.github.io/docs/kraken/environments/vite.html). Display REST and WebSocket prices in the browser.                                                                                                                                                                |
+| Next.js App Router         | Using the [Next.js App Router](https://sieblyio.github.io/docs/kraken/environments/next.html) to serve the price from a Route Handler running on Node.js.                                                                                                                                                                                                                                                |
+| Mobile (iOS & Android)     | Using [React Native with Expo for iOS and Android](https://sieblyio.github.io/docs/kraken/environments/expo.html). The example guides you to display the current BTC/USD price from Kraken and stream updates over WebSockets.                                                                                                                                                                           |
+| Cloudflare Workers         | [Cloudflare Workers](https://sieblyio.github.io/docs/kraken/environments/cloudflare-workers.html). Return a public price from a Worker, with a separate example for authenticated orders.                                                                                                                                                                                                                |
+
+Refer to [runtime compatibility](https://sieblyio.github.io/docs/kraken/compatibility.html) for a complete list of runtimes that we've actively tested, including setup guides.
 
 ## Examples
 
@@ -100,9 +120,11 @@ Refer to the [examples](./examples) folder for implementation demos, including:
 
 Check out our JavaScript/TypeScript/Node.js SDKs & Projects:
 
-- Visit our website: [https://Siebly.io](https://siebly.io/)
-- Try our REST API & WebSocket SDKs published on npmjs:
+- Visit our website: [Siebly JavaScript SDKs for Crypto Exchange APIs](https://siebly.io/)
+- Visit our rich technical documentation: [Documentation for Siebly JavaScript SDKs](https://sieblyio.github.io/docs)
+- Try our REST API & WebSocket SDKs published on npmjs & open-sourced on GitHub:
   - [Bybit JavaScript SDK: bybit-api](https://www.npmjs.com/package/bybit-api)
+  - [Hyperliquid JavaScript SDK: @siebly/hyperliquid-api](https://www.npmjs.com/package/@siebly/hyperliquid-api)
   - [Kraken JavaScript SDK: @siebly/kraken-api](https://www.npmjs.com/package/@siebly/kraken-api)
   - [OKX JavaScript SDK: okx-api](https://www.npmjs.com/package/okx-api)
   - [Binance JavaScript SDK: binance](https://www.npmjs.com/package/binance)
@@ -120,11 +142,13 @@ Check out our JavaScript/TypeScript/Node.js SDKs & Projects:
 
 ## Documentation
 
+The [Kraken SDK documentation](https://sieblyio.github.io/docs/kraken/) covers installation, client setup, public market data, authenticated trading, and WebSocket subscriptions.
+
 Most methods accept JS objects. These can be populated using parameters specified by Kraken's API documentation, or check the type definition in each class within this repository.
 
 ### API Documentation Links
 
-- [Kraken API Documentation](https://docs.kraken.com/api/)
+- [Kraken exchange API reference](https://docs.kraken.com/api/)
   - [Spot Trading API](https://docs.kraken.com/api/docs/rest-api/get-server-time)
   - [Futures Trading API](https://docs.futures.kraken.com/)
 
@@ -372,7 +396,10 @@ Kraken book payloads include a checksum. This SDK does not validate it. [Spot or
 import { WebsocketClient } from '@siebly/kraken-api';
 const ws = new WebsocketClient();
 ws.on('message', (data) => console.log(data));
-ws.subscribe({ topic: 'ticker', payload: { symbol: ['BTC/USD'] } }, 'spotPublicV2');
+ws.subscribe(
+  { topic: 'ticker', payload: { symbol: ['BTC/USD'] } },
+  'spotPublicV2',
+);
 ```
 
 ### Spot orderbook over WebSocket
@@ -778,15 +805,35 @@ const ws = new WebsocketClient(
 
 ## Browser/Frontend Usage
 
-### Webpack
+The npm package includes ES module and CommonJS builds. You do not need to build the SDK's standalone Webpack bundle to use it in a frontend project. Choose the setup for your application below.
 
-Build a bundle using webpack:
+### Vite and React
 
-- `npm install`
-- `npm run build`
-- `npm run pack`
+Use the [Vite guide](https://sieblyio.github.io/docs/kraken/environments/vite.html) or [React guide](https://sieblyio.github.io/docs/kraken/environments/react.html) for a complete public market-data project that imports `@siebly/kraken-api` from npm.
 
-The bundle can be found in `dist/`. Altough usage should be largely consistent, smaller differences will exist. Documentation is still TODO.
+Keep the supplied bundler configuration with the example: it provides EventEmitter through the `events` alias. These browser examples use public Kraken Spot data. Keep private keys and API credentials in a secure server-side environment and make authenticated calls there.
+
+Browser REST requests also depend on Kraken's CORS policy. Keep the guides' public GET client configuration, which removes the SDK's `UserAgent` and `locale` headers to avoid a failing CORS preflight. This setup is limited to public GET requests. If a request is blocked, call the SDK through your application's server route instead. A development proxy does not solve CORS for a deployed application.
+
+### Next.js and server-side requests
+
+The [Next.js guide](https://sieblyio.github.io/docs/kraken/environments/next.html) runs the SDK in a Node.js Route Handler and returns the result to the frontend. Use this pattern when requests need credentials or cannot be made directly from the browser.
+
+### React Native and Expo
+
+Follow the [Expo guide](https://sieblyio.github.io/docs/kraken/environments/expo.html) for its Metro configuration and required polyfill dependencies, including its HTTP, HTTPS and URL aliases. Browser bundler configuration is not interchangeable with Metro configuration. The example uses public Kraken Spot data; keep authenticated operations on your server.
+
+### Standalone Webpack bundle
+
+If you need a standalone UMD bundle rather than npm imports in your application, the SDK repository includes a [Webpack configuration](./webpack/webpack.config.cjs). From a checkout of this repository:
+
+```bash
+npm install
+npm run build
+npm run pack
+```
+
+The configuration writes `dist/krakenapi.js` with the `krakenapi` global name. It disables Node.js `http` and `https` imports; the REST client's Node-only `https.Agent` is unavailable in browsers. This is a separate packaging option, not a required step for the framework guides above. Browser-specific configuration and API access restrictions still apply.
 
 ## Use with LLMs & AI
 
@@ -818,6 +865,7 @@ Have my projects helped you? Share the love, there are many ways you can show yo
   - Binance (receive a 20% fee discount!): https://accounts.binance.com/register?ref=OKFFGIJJ
   - HyperLiquid (receive a 4% fee discount!): https://app.hyperliquid.xyz/join/SIEBLY
   - Gate: https://www.gate.io/signup/NODESDKS?ref_type=103
+  - Kucoin (receive a 10% fee discount!): https://www.kucoin.com/r/broker/SIEBLYSDK <!--  OR https://www.kucoin.com/r/rf/CXEEUWJ3 -->
 
 <!---
 old ones:
