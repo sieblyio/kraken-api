@@ -174,18 +174,18 @@ The SDK provides dedicated REST clients for different trading products:
 
 ### Edge runtimes / native fetch (optional)
 
-Pass `customFetch` in REST client options to use native fetch or your own fetcher. The default transport remains axios.
+Pass `customFetchFn` in REST client options to use native fetch or your own fetcher. The default transport remains axios.
 
 ```typescript
 import { SpotClient } from '@siebly/kraken-api';
 
-const client = new SpotClient({ apiKey, apiSecret, customFetch: fetch });
+const client = new SpotClient({ apiKey, apiSecret, customFetchFn: fetch });
 
 // Cloudflare Workers with a service binding / egress fetcher:
 const workerClient = new SpotClient({
   apiKey,
   apiSecret,
-  customFetch: (url, init) => env.MY_FETCHER.fetch(url, init),
+  customFetchFn: (url, init) => env.MY_FETCHER.fetch(url, init),
 });
 ```
 
@@ -196,7 +196,7 @@ and exchange errors keep the same shape; errors thrown by your fetcher are retur
 unchanged. Binary/multipart bodies require the default axios transport.
 The `CustomFetch`, `CustomFetchRequestInit` and `CustomFetchResponse` types are
 exported from the package. For REST requests made internally by WebSocket clients,
-pass `customFetch` through their existing `restOptions`.
+pass `customFetchFn` through their existing `restOptions`.
 
 ### Spot Trading
 

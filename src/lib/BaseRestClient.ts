@@ -7,12 +7,15 @@ import { neverGuard } from './misc-util.js';
 import {
   APIIDMain,
   APIIDMainKey,
-  CustomFetchRequestInit,
+  assertCustomFetchFnParamsSupported,
+  CustomFetchFnResult,
   getRestBaseUrl,
   isEmptyObject,
+  redactErrorData,
   REST_CLIENT_TYPE_ENUM,
   RestClientOptions,
   RestClientType,
+  sendCustomFetchFn,
   serializeParams,
 } from './requestUtils.js';
 import {
@@ -124,69 +127,6 @@ function deleteUndefinedValues(params?: any): void {
   }
 }
 
-/** Copy diagnostic data without retaining credentials or live request objects. */
-const CUSTOM_FETCH_BINARY_BODY_ERROR =
-  'customFetch does not support binary/multipart request bodies; use the default axios transport for this endpoint';
-
-/** Reject binary, multipart and stream values (including nested) before signing serialises them */
-function assertCustomFetchParamsSupported(
-  value: unknown,
-  seen = new WeakSet<object>(),
-): void {
-  if (value === null || typeof value !== 'object' || seen.has(value)) {
-    return;
-  }
-  const candidate = value as Record<string | symbol, unknown>;
-  if (
-    ArrayBuffer.isView(value) ||
-    [
-      '[object ArrayBuffer]',
-      '[object SharedArrayBuffer]',
-      '[object Blob]',
-      '[object File]',
-      '[object FormData]',
-    ].includes(Object.prototype.toString.call(value)) ||
-    typeof candidate.pipe === 'function' ||
-    typeof candidate.getReader === 'function' ||
-    typeof candidate[Symbol.asyncIterator] === 'function'
-  ) {
-    throw new Error(CUSTOM_FETCH_BINARY_BODY_ERROR);
-  }
-  seen.add(value);
-  for (const nestedValue of Object.values(value)) {
-    assertCustomFetchParamsSupported(nestedValue, seen);
-  }
-}
-
-function redactErrorData(value: any, seen = new WeakSet<object>()): any {
-  if (typeof value === 'function') {
-    return undefined;
-  }
-  if (!value || typeof value !== 'object') {
-    return value;
-  }
-  if (seen.has(value)) {
-    return 'omittedFromError';
-  }
-  seen.add(value);
-
-  const result = Array.isArray(value)
-    ? value.map((item) => redactErrorData(item, seen))
-    : Object.fromEntries(
-        Object.entries(value).map(([key, item]) => [
-          key,
-          /^(apikey|apisecret|apipassphrase|apiaccesstoken|apisign|apinonce|authent|authorization|proxyauthorization|auth|cookie|setcookie|nonce|otp|token|accesstoken|refreshtoken|password|passphrase|secret|signature|sign)$/i.test(
-            key.replace(/[-_]/g, ''),
-          )
-            ? 'omittedFromError'
-            : redactErrorData(item, seen),
-        ]),
-      );
-
-  seen.delete(value);
-  return result;
-}
-
 export abstract class BaseRestClient {
   private options: RestClientOptions;
 
@@ -236,7 +176,10 @@ export abstract class BaseRestClient {
     // NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
     // as the 'https' module is excluded via webpack fallback configuration.
     // Browser connection pooling is handled automatically by the browser itself.
-    if (this.options.keepAlive && !this.options.customFetch) {
+    if (
+      this.options.keepAlive &&
+      typeof this.options.customFetchFn !== 'function'
+    ) {
       // Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
       const existingHttpsAgent = this.globalRequestOptions.httpsAgent as
         | https.Agent
@@ -367,9 +310,9 @@ export abstract class BaseRestClient {
     // Sanity check to make sure it's only ever prefixed by one forward slash
     const requestUrl = this.baseUrl + path;
 
-    if (this.options.customFetch) {
+    if (typeof this.options.customFetchFn === 'function') {
       // Check the original params before signing serialises or mutates them.
-      assertCustomFetchParamsSupported(params);
+      assertCustomFetchFnParamsSupported(params);
     }
 
     // Build a request and handle signature process
@@ -391,9 +334,38 @@ export abstract class BaseRestClient {
 
     // Dispatch request
     // Await outside the parser chain so caller-owned fetch/network errors retain identity.
-    const fetchResponse = this.options.customFetch
-      ? await this.sendWithCustomFetch(options)
-      : undefined;
+    let fetchResponse: CustomFetchFnResult | undefined;
+    if (typeof this.options.customFetchFn === 'function') {
+      const fetchFn = this.options.customFetchFn;
+      const { data, method, timeout } = options;
+      const headers: Record<string, unknown> = { ...options.headers };
+      const contentTypeKey =
+        Object.keys(headers).find(
+          (key) => key.toLowerCase() === 'content-type',
+        ) ?? 'Content-Type';
+      const contentType = headers[contentTypeKey];
+      if (
+        contentType == null ||
+        contentType === false ||
+        String(contentType) === ''
+      ) {
+        if (data != null && typeof data === 'object') {
+          headers[contentTypeKey] = 'application/json';
+        } else if (
+          ['POST', 'PUT', 'PATCH'].includes(String(method).toUpperCase())
+        ) {
+          headers[contentTypeKey] = 'application/x-www-form-urlencoded';
+        }
+      }
+
+      fetchResponse = await sendCustomFetchFn(fetchFn, {
+        url: axios.getUri({ url: options.url, params: options.params }),
+        method,
+        headers,
+        data,
+        timeout,
+      });
+    }
     const responsePromise = fetchResponse
       ? fetchResponse.status >= 200 && fetchResponse.status < 300
         ? Promise.resolve(fetchResponse)
@@ -465,81 +437,6 @@ export abstract class BaseRestClient {
           },
         }),
       );
-  }
-
-  private async sendWithCustomFetch(
-    options: AxiosRequestConfig,
-  ): Promise<
-    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
-  > {
-    const fetchFn = this.options.customFetch!;
-    const headers: Record<string, string> = {
-      accept: 'application/json, text/plain, */*',
-    };
-    for (const [key, value] of Object.entries(options.headers || {})) {
-      if (value !== undefined && value !== null && value !== false) {
-        headers[key.toLowerCase()] = String(value);
-      }
-    }
-
-    const data = options.data;
-    if (
-      data != null &&
-      typeof data !== 'string' &&
-      !Array.isArray(data) &&
-      (typeof data !== 'object' ||
-        ![Object.prototype, null].includes(Object.getPrototypeOf(data)))
-    ) {
-      throw new Error(CUSTOM_FETCH_BINARY_BODY_ERROR);
-    }
-    const body =
-      data == null
-        ? undefined
-        : typeof data === 'string'
-          ? data
-          : JSON.stringify(data);
-    if (!headers['content-type']) {
-      if (data != null && typeof data === 'object') {
-        headers['content-type'] = 'application/json';
-      } else if (
-        ['POST', 'PUT', 'PATCH'].includes(String(options.method).toUpperCase())
-      ) {
-        headers['content-type'] = 'application/x-www-form-urlencoded';
-      }
-    }
-    const init: CustomFetchRequestInit = {
-      method: String(options.method || 'GET').toUpperCase(),
-      headers,
-      ...(body === undefined ? {} : { body }),
-    };
-    if (
-      options.timeout &&
-      typeof AbortSignal !== 'undefined' &&
-      typeof AbortSignal.timeout === 'function'
-    ) {
-      init.signal = AbortSignal.timeout(options.timeout);
-    }
-    const response = await fetchFn(
-      axios.getUri({ url: options.url, params: options.params }),
-      init,
-    );
-    const responseText = await response.text();
-    let responseData: any = responseText;
-    try {
-      responseData = JSON.parse(responseText);
-    } catch {
-      // Match axios's default handling of non-JSON responses.
-    }
-    const responseHeaders: Record<string, string> = {};
-    response.headers.forEach((value, key) => {
-      responseHeaders[key.toLowerCase()] = value;
-    });
-    return {
-      data: responseData,
-      status: response.status,
-      statusText: response.statusText,
-      headers: responseHeaders,
-    };
   }
 
   /**
@@ -942,7 +839,7 @@ export abstract class BaseRestClient {
     isPublicApi?: boolean,
   ): Promise<AxiosRequestConfig> {
     const options: AxiosRequestConfig = {
-      ...(this.options.customFetch
+      ...(typeof this.options.customFetchFn === 'function'
         ? { timeout: this.globalRequestOptions.timeout }
         : this.globalRequestOptions),
       url: url,
