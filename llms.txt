@@ -142,6 +142,302 @@ Files
 ================================================================
 
 ================
+File: examples/Derivatives/Private/orderManagement.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+// This example shows how to call Kraken API endpoint with either node.js,
+// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
+// for ORDER MANAGEMENT
+⋮----
+import { DerivativesClient } from '../../../src/index.js';
+⋮----
+/**
+ * import { DerivativesClient } from '@siebly/kraken-api';
+ */
+⋮----
+// initialise the client
+/**
+ *
+ * Kraken Futures API uses API Key and API Secret
+ *
+ * Example:
+ * {
+ *   apiKey: 'your-api-key',
+ *   apiSecret: 'your-api-secret',
+ * }
+ */
+⋮----
+async function editOrder()
+⋮----
+// Edit an existing order
+⋮----
+orderId: 'a04d0f84-36d4-4499-8382-96fcfc3ce7aa', // Or use cliOrdId instead
+limitPrice: 1100, // New limit price
+// or add some other parameters you want to edit
+⋮----
+// Response includes:
+// - status: edited, invalidSize, invalidPrice, etc.
+// - orderEvents: Array of order events
+⋮----
+async function cancelOrder()
+⋮----
+// Cancel a single order
+⋮----
+order_id: 'a04d0f84-36d4-4499-8382-96fcfc3ce7aa', // Or use cliOrdId
+⋮----
+// Response status:
+// - cancelled: Successfully cancelled
+// - filled: Order was already filled
+// - notFound: Order not found
+⋮----
+async function cancelAllOrders()
+⋮----
+// Cancel all open orders
+⋮----
+// Response includes:
+// - status: cancelled or noOrdersToCancel
+// - cancelledOrders: Array of cancelled order IDs
+⋮----
+async function cancelAllOrdersBySymbol()
+⋮----
+// Cancel all orders for specific symbol
+⋮----
+async function batchOrderManagement()
+⋮----
+// Send, edit, and cancel orders in a single batch request
+⋮----
+// Edit existing order
+⋮----
+// Cancel existing order
+⋮----
+// Response includes batchStatus array with results for each order
+// - status: placed, edited, cancelled, or rejection reason
+// - order_tag: Maps back to your request
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// editOrder();
+// cancelOrder();
+// cancelAllOrders();
+// cancelAllOrdersBySymbol();
+// batchOrderManagement();
+
+================
+File: examples/Derivatives/Private/submitOrder.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { DerivativesClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call Kraken API endpoint with either node.js,
+// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
+// for FUTURES ORDER MANAGEMENT
+⋮----
+/**
+ * import { DerivativesClient } from '@siebly/kraken-api';
+ */
+⋮----
+// initialise the client
+/**
+ *
+ * Kraken Futures API uses API Key and API Secret
+ *
+ * Example:
+ * {
+ *   apiKey: 'your-api-key',
+ *   apiSecret: 'your-api-secret',
+ * }
+ *
+ * API Key Permissions Required: Orders and trades - Create & modify orders
+ *
+ */
+⋮----
+async function submitLimitOrder()
+⋮----
+// Submit limit order for Futures
+⋮----
+symbol: 'PF_ETHUSD', // Perpetual ETH/USD
+⋮----
+size: 0.01, // Contract size
+⋮----
+// Response includes:
+// - status: placed, partiallyFilled, filled, or rejection reason
+// - order_id: Unique order identifier
+// - orderEvents: Array of order events (PLACE, EXECUTE, etc.)
+⋮----
+async function submitMarketOrder()
+⋮----
+// Submit market order (IOC with 1% price protection)
+⋮----
+side: 'sell', // or "buy"
+⋮----
+async function submitPostOnlyOrder()
+⋮----
+// Submit post-only order (maker-only)
+⋮----
+async function submitReduceOnlyOrder()
+⋮----
+// Submit reduce-only order (only closes position, won't open new)
+⋮----
+reduceOnly: true, // Only reduce existing position
+⋮----
+async function batchOrderSubmit()
+⋮----
+// Send, edit, and cancel orders in a single batch request
+⋮----
+// Send new order
+⋮----
+order_tag: 'order-1', // Tag to map responses
+⋮----
+// Send another order
+⋮----
+// Response includes batchStatus array with results for each order
+// - status: placed, edited, cancelled, or rejection reason
+// - order_tag: Maps back to your request
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// submitLimitOrder();
+// submitMarketOrder();
+// submitPostOnlyOrder();
+// submitReduceOnlyOrder();
+//batchOrderSubmit();
+
+================
+File: examples/Derivatives/Public/marketData.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { DerivativesClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call Kraken API endpoint with either node.js,
+// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
+// for FUTURES PUBLIC MARKET DATA that requires no authentication
+⋮----
+/**
+ * import { DerivativesClient } from '@siebly/kraken-api';
+ */
+⋮----
+// you can initialise public client without api keys as public calls do not require auth
+⋮----
+async function getAllTickers()
+⋮----
+// Get all tickers (all Futures contracts and indices)
+⋮----
+// Response includes for each ticker:
+// - symbol: Market symbol (e.g., PF_BTCUSD)
+// - last: Last fill price
+// - markPrice: Current mark price for margining
+// - bid/ask: Best bid/ask prices
+// - vol24h: 24h volume
+// - openInterest: Current open interest
+// - fundingRate: Current funding rate (perpetuals only)
+⋮----
+async function getTickerBySymbol()
+⋮----
+// Get ticker for specific Futures symbol
+⋮----
+symbol: 'PF_ETHUSD', // Perpetual BTC/USD
+⋮----
+async function getOrderBook()
+⋮----
+// Get order book for specific Futures contract
+⋮----
+// Response includes:
+// - bids: Array of [price, size] sorted descending by price
+// - asks: Array of [price, size] sorted ascending by price
+⋮----
+async function getTradeHistory()
+⋮----
+// Get recent trade history (last 100 trades)
+⋮----
+// Response includes:
+// - price: Fill price
+// - side: Taker side (buy/sell)
+// - size: Fill size
+// - time: Trade timestamp
+// - type: Trade type (fill, liquidation, assignment, etc.)
+⋮----
+async function getTradeHistoryWithTime()
+⋮----
+// Get trades before specific time (last 100 trades before specified time)
+⋮----
+before: Date.now() - 3600000, // 1 hour ago
+⋮----
+// Returns up to 100 trades prior to before time (max 7 days back)
+⋮----
+async function getInstruments()
+⋮----
+// Get all available Futures instruments
+⋮----
+// Response includes for each instrument:
+// - symbol: Market symbol
+// - type: Instrument type (flexible_futures, futures_inverse, etc.)
+// - underlying: Underlying asset
+// - tickSize: Minimum price increment
+// - contractSize: Contract size
+// - tradeable: Whether instrument is tradeable
+⋮----
+async function getFeeSchedules()
+⋮----
+// Get fee schedules for Futures trading
+⋮----
+// Response includes maker and taker fees by tier
+⋮----
+async function getPublicExecutionEvents()
+⋮----
+async function getPublicOrderEvents()
+⋮----
+async function getPublicMarkPriceEvents()
+⋮----
+async function getCandles()
+⋮----
+// Get OHLC candles for Futures
+⋮----
+tickType: 'trade', // spot, mark, or trade
+⋮----
+resolution: '1h', // 1m, 5m, 15m, 30m, 1h, 4h, 12h, 1d, 1w
+⋮----
+// Response includes:
+// - candles: Array of OHLC candles
+//   - time: Timestamp in ms
+//   - open, high, low, close: Prices
+//   - volume: Volume
+// - more_candles: True if more candles available
+⋮----
+async function getCandlesWithTimeRange()
+⋮----
+// Get candles for specific time range
+⋮----
+from: Math.floor((Date.now() - 86400000 * 7) / 1000), // 7 days ago (epoch seconds)
+to: Math.floor(Date.now() / 1000), // now (epoch seconds)
+⋮----
+async function getCandlesWithCount()
+⋮----
+// Get specific number of most recent candles
+⋮----
+tickType: 'mark', // Use mark price candles
+⋮----
+// Tick types:
+// - trade: Trade price candles
+// - mark: Mark price candles
+// - spot: Spot price candles
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// getAllTickers();
+// getTickerBySymbol();
+// getOrderBook();
+// getTradeHistory();
+// getTradeHistoryWithTime();
+// getInstruments();
+// getFeeSchedules();
+// getPublicExecutionEvents();
+// getPublicOrderEvents();
+// getPublicMarkPriceEvents();
+// getCandles();
+// getCandlesWithTimeRange();
+// getCandlesWithCount();
+
+================
 File: examples/Derivatives/WebSockets/privateWs.ts
 ================
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -229,6 +525,490 @@ async function start()
 // Account Log: https://docs.kraken.com/api/docs/futures-api/websocket/account_log
 ⋮----
 // Notification: https://docs.kraken.com/api/docs/futures-api/websocket/notifications
+
+================
+File: examples/Derivatives/WebSockets/publicWs.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import {
+  DefaultLogger,
+  LogParams,
+  WebsocketClient,
+  WS_KEY_MAP,
+  WSTopicRequest,
+} from '../../../src/index.js';
+import { WSDerivativesTopic } from '../../../src/types/websockets/ws-subscriptions.js';
+// normally you should install this module via npm: `npm install @siebly/kraken-api` and import the module:
+// import { LogParams, WebsocketClient, WsTopicRequest } from '@siebly/kraken-api';
+⋮----
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+⋮----
+// console.log(new Date(), '--> trace', ...params);
+⋮----
+async function start()
+⋮----
+/**
+   * The WebsocketClient is the core class to manage WebSocket subscriptions. Give it the topics you want to subscribe to, and it will handle the rest:
+   * - Connection management (connect, disconnect, reconnect)
+   * - Authentication for private topics
+   * - Subscription management (subscribe, unsubscribe, resubscribe on reconnect)
+   * - Message handling (dispatch messages to appropriate handlers)
+   *
+   * All you need to do is provide the topics you want to subscribe to when calling `subscribe()`, and the client will take care of the rest.
+   *
+   * Here we create a WebsocketClient instance without API key/secret, since we're only connecting to public topics.
+   *
+   * In terms of product groups such as Spot, Derivatives, etc., the WebsocketClient understand the product group from the WsKey you provide when subscribing. For example, using `WS_KEY_MAP.spotPrivateV2` indicates that the subscription is for Spot private topics, as shown below.
+   *
+   * Refer to WS_KEY_MAP in the source code for all available WsKey options.
+   */
+⋮----
+// apiKey: key,
+// apiSecret: secret,
+⋮----
+// Data received
+⋮----
+// Something happened, attempting to reconnect
+⋮----
+// Reconnect successful
+⋮----
+// Connection closed. If unexpected, expect reconnect -> reconnected.
+⋮----
+// Reply to a request, e.g. "subscribe"/"unsubscribe"/"authenticate"
+⋮----
+/**
+   * The below examples demonstrate how you can subscribe to public topics.
+   *
+   * Do note that all of these include the "derivativesPublicV1" WsKey reference. This tells the WebsocketClient to use the private "wss://futures.kraken.com/ws/v1" endpoint for these private subscription requests. It will also automatically authenticate the connection when it is established.
+   */
+⋮----
+// Ticker: https://docs.kraken.com/api/docs/futures-api/websocket/ticker
+⋮----
+// client.subscribe(publicTickerTopicRequest, WS_KEY_MAP.derivativesPublicV1);
+⋮----
+// Ticker Lite: https://docs.kraken.com/api/docs/futures-api/websocket/ticker
+⋮----
+// client.subscribe(
+//   publicTickerLiteTopicRequest,
+//   WS_KEY_MAP.derivativesPublicV1,
+// );
+⋮----
+// Book: https://docs.kraken.com/api/docs/futures-api/websocket/ticker
+⋮----
+// client.subscribe(publicBookTopicRequest, WS_KEY_MAP.derivativesPublicV1);
+⋮----
+// Trade: https://docs.kraken.com/api/docs/futures-api/websocket/ticker
+
+================
+File: examples/Spot/Private/account.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { SpotClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call Kraken API endpoint with either node.js,
+// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
+// for ACCOUNT INFORMATION
+⋮----
+/**
+ * import { SpotClient } from '@siebly/kraken-api';
+ */
+⋮----
+// initialise the client
+/**
+ *
+ * Kraken API uses API Key and Private Key (base64 encoded)
+ *
+ * Example:
+ * {
+ *   apiKey: 'your-api-key',
+ *   apiSecret: 'your-base64-encoded-private-key',
+ * }
+ *
+ * API Key Permissions Required:
+ * - Funds permissions - Query
+ * - Data - Query ledger entries
+ *
+ */
+⋮----
+async function getAccountBalance()
+⋮----
+// Get all cash balances (net of pending withdrawals)
+⋮----
+// Note: Staking/Earn assets may have these extensions:
+// .B - balances in new yield-bearing products
+// .F - balances earning automatically in Kraken Rewards
+// .T - tokenized assets
+⋮----
+async function getExtendedBalance()
+⋮----
+// Get extended balances including credits and held amounts
+// Available balance = balance + credit - credit_used - hold_trade
+⋮----
+async function getTradeBalance()
+⋮----
+// Get trade balance summary (margin info)
+⋮----
+// Response includes:
+// - eb: equivalent balance
+// - tb: trade balance
+// - m: margin amount
+// - n: unrealized P&L
+// - e: equity
+// - mf: free margin
+⋮----
+async function getLedgers()
+⋮----
+// Query specific ledger entries by ID
+⋮----
+// Ledger entry types include:
+// - trade, deposit, withdrawal, transfer, margin
+// - adjustment, rollover, spend, receive, settled
+// - credit, staking, reward, dividend, sale, conversion
+⋮----
+async function getLedgersInfo()
+⋮----
+// Get ledger info with filters (returns 50 most recent by default)
+⋮----
+asset: 'XBT', // Filter by asset
+type: 'deposit', // Filter by type
+⋮----
+async function getTradingVolume()
+⋮----
+// Get 30-day USD trading volume and fee schedule
+⋮----
+// Response includes:
+// - currency: volume currency
+// - volume: current trading volume
+// - fees: fee schedule by pair
+// - fees_maker: maker fee schedule
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// getExtendedBalance();
+// getTradeBalance();
+// getLedgers();
+// getLedgersInfo();
+// getTradingVolume();
+
+================
+File: examples/Spot/Private/depositWithdraw.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { SpotClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call Kraken API endpoint with either node.js,
+// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
+// for DEPOSIT AND WITHDRAWAL
+⋮----
+/**
+ * import { SpotClient } from '@siebly/kraken-api';
+ */
+⋮----
+// initialise the client
+/**
+ *
+ * Kraken API uses API Key and Private Key (base64 encoded)
+ *
+ * Example:
+ * {
+ *   apiKey: 'your-api-key',
+ *   apiSecret: 'your-base64-encoded-private-key',
+ * }
+ *
+ * API Key Permissions Required:
+ * - Funds permissions - Query
+ * - Funds permissions - Deposit
+ * - Funds permissions - Withdraw
+ * - Data - Query ledger entries
+ *
+ */
+⋮----
+async function withdrawFunds()
+⋮----
+// Make a withdrawal request
+⋮----
+key: 'btc_2709', // Withdrawal key name from your account
+⋮----
+address: 'bc1kar0ssrr7xf3vy5l6d3lydnwkre5og2zz3f5ldq', // Optional confirmation
+⋮----
+// Response includes:
+// - refid: Reference ID for the withdrawal
+⋮----
+async function getDepositMethods()
+⋮----
+// Get available deposit methods for an asset
+⋮----
+// Response includes:
+// - method: Name of deposit method
+// - limit: Maximum net amount that can be deposited
+// - fee: Fees that will be paid
+// - address-setup-fee: Whether method has setup fee
+// - gen-address: Whether new addresses can be generated
+// - minimum: Minimum net amount
+⋮----
+async function getDepositAddresses()
+⋮----
+// Get or generate deposit address
+⋮----
+new: false, // Set to true to generate new address
+⋮----
+// Response includes:
+// - address: Deposit address
+// - expiretm: Expiration time or 0 if not expiring
+// - new: Whether address has ever been used
+// - tag: Contains tags/memos for XRP, STX, XLM, EOS
+⋮----
+async function generateNewDepositAddress()
+⋮----
+// Generate a new deposit address
+⋮----
+new: true, // Generate new address
+⋮----
+async function getWithdrawalMethods()
+⋮----
+// Get available withdrawal methods
+⋮----
+// Response includes:
+// - asset: Name of asset being withdrawn
+// - method: Name of withdrawal method
+// - network: Blockchain/network name
+// - minimum: Minimum net amount that can be withdrawn
+⋮----
+async function getWithdrawalAddresses()
+⋮----
+// Get withdrawal addresses
+⋮----
+verified: true, // Filter by verification status
+⋮----
+// Response includes:
+// - address: Withdrawal address
+// - asset: Asset name
+// - method: Withdrawal method
+// - key: Withdrawal key name
+// - tag: Tags/memos for XRP, STX, XLM, EOS
+// - verified: Verification status
+⋮----
+async function getWithdrawalAddressByKey()
+⋮----
+// Find withdrawal address by key name
+⋮----
+key: 'btc_2709', // Withdrawal key name
+⋮----
+async function getWithdrawalsStatus()
+⋮----
+// Get status of recent withdrawals
+⋮----
+// Status values:
+// - Initial: withdrawal just created
+// - Pending: withdrawal pending
+// - Settled: withdrawal settled
+// - Success: withdrawal successful
+// - Failure: withdrawal failed
+⋮----
+// Status properties (if available):
+// - cancel-pending: cancelation requested
+// - canceled: canceled
+// - cancel-denied: cancelation denied
+// - return: return transaction by Kraken
+// - onhold: on hold pending review
+⋮----
+async function getWithdrawalsStatusWithPagination()
+⋮----
+// Get withdrawals with pagination
+⋮----
+cursor: true, // Enable pagination
+limit: 10, // Results per page
+⋮----
+async function getDepositsStatus()
+⋮----
+// Get status of recent deposits
+⋮----
+// Similar status values as withdrawals
+⋮----
+async function cancelWithdrawal()
+⋮----
+// Cancel a recent withdrawal (if not yet processed)
+⋮----
+refid: 'AGBSO6T-UFMTTQ-I7KGS6', // Reference ID from withdrawal
+⋮----
+// Returns true if cancellation successful
+⋮----
+async function getWithdrawalInfo()
+⋮----
+// Get withdrawal fee information before withdrawing
+⋮----
+// Response includes:
+// - method: Withdrawal method
+// - limit: Maximum amount that can be withdrawn
+// - amount: Net amount to be withdrawn
+// - fee: Withdrawal fee
+⋮----
+async function transferToFutures()
+⋮----
+async function transferToSubaccount()
+⋮----
+from: 'UID', // get From API, getSubaccounts()
+to: 'UID', // get From API, getSubaccounts()
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// withdrawFunds();
+// getDepositMethods();
+// getDepositAddresses();
+// generateNewDepositAddress();
+// getWithdrawalMethods();
+// getWithdrawalAddresses();
+// getWithdrawalAddressByKey();
+// getWithdrawalsStatus();
+// getWithdrawalsStatusWithPagination();
+// getDepositsStatus();
+// cancelWithdrawal();
+// getWithdrawalInfo();
+// transferToFutures();
+// transferToSubaccount();
+
+================
+File: examples/Spot/Private/orderManagement.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { SpotClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call Kraken API endpoint with either node.js,
+// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
+// for ORDER MANAGEMENT
+⋮----
+/**
+ * import { SpotClient } from '@siebly/kraken-api';
+ */
+⋮----
+// initialise the client
+/**
+ *
+ * Kraken API uses API Key and Private Key (base64 encoded)
+ *
+ * Example:
+ * {
+ *   apiKey: 'your-api-key',
+ *   apiSecret: 'your-base64-encoded-private-key',
+ * }
+ *
+ * API Key Permissions Required:
+ * - Funds permissions - Query (for balance)
+ * - Orders and trades - Query open orders & trades
+ * - Orders and trades - Query closed orders & trades
+ *
+ */
+⋮----
+async function getTradeBalance()
+⋮----
+// Get trade balance summary
+⋮----
+async function getOpenOrders()
+⋮----
+// Get all open orders
+⋮----
+async function getOpenOrdersWithTrades()
+⋮----
+// Get open orders with related trades
+⋮----
+trades: true, // Include trades related to orders
+⋮----
+async function getOpenOrdersByClientId()
+⋮----
+// Get open orders filtered by client order ID
+⋮----
+async function getClosedOrders()
+⋮----
+// Get closed orders (last 50)
+⋮----
+async function getClosedOrdersWithFilters()
+⋮----
+// Get closed orders with filters
+⋮----
+trades: true, // Include related trades
+start: Math.floor(Date.now() / 1000) - 86400 * 7, // Last 7 days
+closetime: 'close', // Filter by close time
+⋮----
+async function getClosedOrdersByClientId()
+⋮----
+// Get closed orders by client order ID
+⋮----
+async function getOrdersByTxId()
+⋮----
+// Query specific orders by transaction ID
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// getTradeBalance();
+// getOpenOrders();
+// getOpenOrdersWithTrades();
+// getOpenOrdersByClientId();
+// getClosedOrders();
+// getClosedOrdersWithFilters();
+// getClosedOrdersByClientId();
+// getOrdersByTxId();
+
+================
+File: examples/Spot/Private/submitOrder.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { SpotClient } from '../../../src/index.js';
+⋮----
+// This example shows how to call Kraken API endpoint with either node.js,
+// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
+// for SUBMITTING ORDERS
+⋮----
+/**
+ * import { SpotClient } from '@siebly/kraken-api';
+ */
+⋮----
+// initialise the client
+/**
+ *
+ * Kraken API uses API Key and Private Key (base64 encoded)
+ *
+ * Example:
+ * {
+ *   apiKey: 'your-api-key',
+ *   apiSecret: 'your-base64-encoded-private-key',
+ * }
+ *
+ * API Key Permissions Required: Orders and trades - Create & modify orders
+ *
+ */
+⋮----
+async function submitMarketOrder()
+⋮----
+// submit market spot order
+⋮----
+async function submitLimitOrder()
+⋮----
+// Submit limit spot order
+⋮----
+async function submitLimitOrderWithFlags()
+⋮----
+// Submit post-only limit order (maker-only)
+⋮----
+oflags: 'post', // post-only flag
+timeinforce: 'GTC', // Good-til-cancelled
+⋮----
+async function submitBatchOrders()
+⋮----
+// Submit batch of orders (minimum 2, maximum 15)
+// All orders must be for the same pair
+⋮----
+async function submitBatchOrdersValidateOnly()
+⋮----
+// Validate batch orders without submitting them
+⋮----
+validate: true, // Only validate, don't submit
+⋮----
+// Uncomment the function you want to test:
+⋮----
+// submitLimitOrder();
+// submitLimitOrderWithFlags();
+// submitBatchOrders();
+// submitBatchOrdersValidateOnly();
 
 ================
 File: examples/Spot/Public/marketData.ts
@@ -355,6 +1135,103 @@ ratecounter: true, // default: false
 // below params are optional:
 // depth: 10, // default: 10, Possible values: [10, 100, 1000]
 // snapshot: true, // default: true
+
+================
+File: examples/Spot/WebSockets/publicWs.ts
+================
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import {
+  DefaultLogger,
+  LogParams,
+  WebsocketClient,
+  WS_KEY_MAP,
+  WSTopicRequest,
+} from '../../../src/index.js';
+// normally you should install this module via npm: `npm install @siebly/kraken-api` and import the module:
+// import { LogParams, WebsocketClient, WSTopicRequest } from '@siebly/kraken-api';
+⋮----
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+⋮----
+// console.log('trace', ...params);
+⋮----
+async function start()
+⋮----
+/**
+   * The WebsocketClient is the core class to manage WebSocket subscriptions. Give it the topics you want to subscribe to, and it will handle the rest:
+   * - Connection management (connect, disconnect, reconnect)
+   * - Authentication for private topics
+   * - Subscription management (subscribe, unsubscribe, resubscribe on reconnect)
+   * - Message handling (dispatch messages to appropriate handlers)
+   *
+   * All you need to do is provide the topics you want to subscribe to when calling `subscribe()`, and the client will take care of the rest.
+   *
+   * Here we create a WebsocketClient instance with API key/secret for private topic subscriptions.
+   *
+   * In terms of product groups such as Spot, Derivatives, etc., the WebsocketClient understand the product group from the WsKey you provide when subscribing. For example, using `WS_KEY_MAP.spotPublicV2` indicates that the subscription is for Spot private topics, as shown below.
+   *
+   * Refer to WS_KEY_MAP in the source code for all available WsKey options.
+   */
+⋮----
+// Optional, inject a custom logger
+// const client = new WebsocketClient({}, customLogger);
+⋮----
+// Data received
+⋮----
+// Something happened, attempting to reconnect
+⋮----
+// Reconnect successful
+⋮----
+// Connection closed. If unexpected, expect reconnect -> reconnected.
+⋮----
+// Reply to a request, e.g. "subscribe"/"unsubscribe"/"authenticate"
+⋮----
+// Spot ticker level 1: https://docs.kraken.com/api/docs/websocket-v2/ticker
+⋮----
+// below params are optional:
+// event_trigger: 'bbo', // bbo: on a change in the best-bid-offer price levels.
+// event_trigger: 'trades', // trades: on every trade.
+// snapshot: true, // default: true
+⋮----
+// client.subscribe(tickersRequestWithParams, WS_KEY_MAP.spotPublicV2);
+⋮----
+// Book level 2: https://docs.kraken.com/api/docs/websocket-v2/book
+⋮----
+// below params are optional:
+// depth: 10, // default: 10, Possible values: [10, 25, 100, 500, 1000]
+// snapshot: true, // default: true
+⋮----
+// client.subscribe(bookRequestWithParams, WS_KEY_MAP.spotPublicV2);
+⋮----
+// Candles (OHLC): https://docs.kraken.com/api/docs/websocket-v2/ohlc
+⋮----
+interval: 1, // Possible values: [1, 5, 15, 30, 60, 240, 1440, 10080, 21600]
+⋮----
+// below params are optional:
+// snapshot: true, // default: true
+⋮----
+// client.subscribe(candleOhlcRequestWithParams, WS_KEY_MAP.spotPublicV2);
+⋮----
+// Trades: https://docs.kraken.com/api/docs/websocket-v2/trade
+⋮----
+// below params are optional:
+// snapshot: true, // default: true
+⋮----
+// client.subscribe(tradesRequestWithParams, WS_KEY_MAP.spotPublicV2);
+⋮----
+// Instruments: https://docs.kraken.com/api/docs/websocket-v2/instrument
+⋮----
+// below params are optional:
+// If true, include xStocks in the response, otherwise include crypto spot pairs only:
+include_tokenized_assets: true, // default: false
+// snapshot: true, // default: true
+⋮----
+/**
+     * Either send one topic (with optional params) at a time (as shown above in the commented-out lines)
+     */
+⋮----
+/**
+     * Or send multiple topics in a batch (grouped by ws connection (WsKey))
+     */
 
 ================
 File: examples/Spot/WebSockets/wsAPI.RAW.ts
@@ -2838,95 +3715,14 @@ File: tsconfig.linting.json
 }
 
 ================
-File: examples/Derivatives/Private/orderManagement.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-// This example shows how to call Kraken API endpoint with either node.js,
-// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
-// for ORDER MANAGEMENT
-⋮----
-import { DerivativesClient } from '../../../src/index.js';
-⋮----
-/**
- * import { DerivativesClient } from '@siebly/kraken-api';
- */
-⋮----
-// initialise the client
-/**
- *
- * Kraken Futures API uses API Key and API Secret
- *
- * Example:
- * {
- *   apiKey: 'your-api-key',
- *   apiSecret: 'your-api-secret',
- * }
- */
-⋮----
-async function editOrder()
-⋮----
-// Edit an existing order
-⋮----
-orderId: 'a04d0f84-36d4-4499-8382-96fcfc3ce7aa', // Or use cliOrdId instead
-limitPrice: 1100, // New limit price
-// or add some other parameters you want to edit
-⋮----
-// Response includes:
-// - status: edited, invalidSize, invalidPrice, etc.
-// - orderEvents: Array of order events
-⋮----
-async function cancelOrder()
-⋮----
-// Cancel a single order
-⋮----
-order_id: 'a04d0f84-36d4-4499-8382-96fcfc3ce7aa', // Or use cliOrdId
-⋮----
-// Response status:
-// - cancelled: Successfully cancelled
-// - filled: Order was already filled
-// - notFound: Order not found
-⋮----
-async function cancelAllOrders()
-⋮----
-// Cancel all open orders
-⋮----
-// Response includes:
-// - status: cancelled or noOrdersToCancel
-// - cancelledOrders: Array of cancelled order IDs
-⋮----
-async function cancelAllOrdersBySymbol()
-⋮----
-// Cancel all orders for specific symbol
-⋮----
-async function batchOrderManagement()
-⋮----
-// Send, edit, and cancel orders in a single batch request
-⋮----
-// Edit existing order
-⋮----
-// Cancel existing order
-⋮----
-// Response includes batchStatus array with results for each order
-// - status: placed, edited, cancelled, or rejection reason
-// - order_tag: Maps back to your request
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// editOrder();
-// cancelOrder();
-// cancelAllOrders();
-// cancelAllOrdersBySymbol();
-// batchOrderManagement();
-
-================
-File: examples/Derivatives/Private/submitOrder.ts
+File: examples/Derivatives/Private/account.ts
 ================
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { DerivativesClient } from '../../../src/index.js';
 ⋮----
 // This example shows how to call Kraken API endpoint with either node.js,
 // javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
-// for FUTURES ORDER MANAGEMENT
+// for FUTURES ACCOUNT INFORMATION
 ⋮----
 /**
  * import { DerivativesClient } from '@siebly/kraken-api';
@@ -2943,268 +3739,137 @@ import { DerivativesClient } from '../../../src/index.js';
  *   apiSecret: 'your-api-secret',
  * }
  *
- * API Key Permissions Required: Orders and trades - Create & modify orders
+ * API Key Permissions Required:
+ * - Read access for account information
+ * - Withdrawal permissions for transfers
  *
  */
 ⋮----
-async function submitLimitOrder()
+async function getWallets()
 ⋮----
-// Submit limit order for Futures
-⋮----
-symbol: 'PF_ETHUSD', // Perpetual ETH/USD
-⋮----
-size: 0.01, // Contract size
+// Get all wallets (cash and margin accounts)
 ⋮----
 // Response includes:
-// - status: placed, partiallyFilled, filled, or rejection reason
-// - order_id: Unique order identifier
-// - orderEvents: Array of order events (PLACE, EXECUTE, etc.)
+// - cash: Cash account with balances
+// - flex: Multi-collateral wallet with margin info
+// - Available margin, portfolio value, PnL
+// - Initial/maintenance margin requirements
+// For each margin account:
+//   - balances, auxiliary (pv, pnl, af, funding)
+//   - marginRequirements (im, mm, lt, tt)
+//   - triggerEstimates
 ⋮----
-async function submitMarketOrder()
+async function getOpenPositions()
 ⋮----
-// Submit market order (IOC with 1% price protection)
+// Get all open Futures positions
 ⋮----
-side: 'sell', // or "buy"
+// Response includes for each position:
+// - symbol: Futures symbol
+// - side: long or short
+// - size: Position size
+// - price: Average entry price
+// - fillTime: When position was opened
+// - unrealizedFunding: Unrealized funding
 ⋮----
-async function submitPostOnlyOrder()
+async function getFills()
 ⋮----
-// Submit post-only order (maker-only)
+// Get filled orders history (last 100)
 ⋮----
-async function submitReduceOnlyOrder()
-⋮----
-// Submit reduce-only order (only closes position, won't open new)
-⋮----
-reduceOnly: true, // Only reduce existing position
-⋮----
-async function batchOrderSubmit()
-⋮----
-// Send, edit, and cancel orders in a single batch request
-⋮----
-// Send new order
-⋮----
-order_tag: 'order-1', // Tag to map responses
-⋮----
-// Send another order
-⋮----
-// Response includes batchStatus array with results for each order
-// - status: placed, edited, cancelled, or rejection reason
-// - order_tag: Maps back to your request
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// submitLimitOrder();
-// submitMarketOrder();
-// submitPostOnlyOrder();
-// submitReduceOnlyOrder();
-//batchOrderSubmit();
-
-================
-File: examples/Derivatives/Public/marketData.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { DerivativesClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call Kraken API endpoint with either node.js,
-// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
-// for FUTURES PUBLIC MARKET DATA that requires no authentication
-⋮----
-/**
- * import { DerivativesClient } from '@siebly/kraken-api';
- */
-⋮----
-// you can initialise public client without api keys as public calls do not require auth
-⋮----
-async function getAllTickers()
-⋮----
-// Get all tickers (all Futures contracts and indices)
-⋮----
-// Response includes for each ticker:
-// - symbol: Market symbol (e.g., PF_BTCUSD)
-// - last: Last fill price
-// - markPrice: Current mark price for margining
-// - bid/ask: Best bid/ask prices
-// - vol24h: 24h volume
-// - openInterest: Current open interest
-// - fundingRate: Current funding rate (perpetuals only)
-⋮----
-async function getTickerBySymbol()
-⋮----
-// Get ticker for specific Futures symbol
-⋮----
-symbol: 'PF_ETHUSD', // Perpetual BTC/USD
-⋮----
-async function getOrderBook()
-⋮----
-// Get order book for specific Futures contract
-⋮----
-// Response includes:
-// - bids: Array of [price, size] sorted descending by price
-// - asks: Array of [price, size] sorted ascending by price
-⋮----
-async function getTradeHistory()
-⋮----
-// Get recent trade history (last 100 trades)
-⋮----
-// Response includes:
-// - price: Fill price
-// - side: Taker side (buy/sell)
+// Response includes for each fill:
+// - fill_id: Unique fill identifier
+// - order_id: Associated order ID
+// - symbol: Futures symbol
+// - side: buy or sell
 // - size: Fill size
-// - time: Trade timestamp
-// - type: Trade type (fill, liquidation, assignment, etc.)
+// - price: Fill price
+// - fillTime: Execution time
+// - fillType: maker, taker, liquidation, etc.
 ⋮----
-async function getTradeHistoryWithTime()
+async function getFillsBeforeTime()
 ⋮----
-// Get trades before specific time (last 100 trades before specified time)
+// Get fills before specific time
 ⋮----
-before: Date.now() - 3600000, // 1 hour ago
+lastFillTime: new Date(Date.now() - 86400000).toISOString(), // 24h ago
 ⋮----
-// Returns up to 100 trades prior to before time (max 7 days back)
+// Returns 100 fills before specified time
 ⋮----
-async function getInstruments()
+async function initiateWalletTransfer()
 ⋮----
-// Get all available Futures instruments
+// Transfer between margin accounts or to/from cash account
 ⋮----
-// Response includes for each instrument:
-// - symbol: Market symbol
-// - type: Instrument type (flexible_futures, futures_inverse, etc.)
-// - underlying: Underlying asset
-// - tickSize: Minimum price increment
-// - contractSize: Contract size
-// - tradeable: Whether instrument is tradeable
+// Transfers funds between accounts instantly
 ⋮----
-async function getFeeSchedules()
+async function transferFuturesToSpot()
 ⋮----
-// Get fee schedules for Futures trading
+// Move funds from a Futures wallet to the Kraken Spot wallet.
+// Requires withdrawal permission and settles before the response.
 ⋮----
-// Response includes maker and taker fees by tier
+async function getOrderEvents()
 ⋮----
-async function getPublicExecutionEvents()
+// Get order history events
 ⋮----
-async function getPublicOrderEvents()
-⋮----
-async function getPublicMarkPriceEvents()
-⋮----
-async function getCandles()
-⋮----
-// Get OHLC candles for Futures
-⋮----
-tickType: 'trade', // spot, mark, or trade
-⋮----
-resolution: '1h', // 1m, 5m, 15m, 30m, 1h, 4h, 12h, 1d, 1w
+sort: 'desc', // desc = newest first
+opened: true, // Include opened orders
+closed: true, // Include closed orders
 ⋮----
 // Response includes:
-// - candles: Array of OHLC candles
-//   - time: Timestamp in ms
-//   - open, high, low, close: Prices
-//   - volume: Volume
-// - more_candles: True if more candles available
+// - elements: Array of order events
+// - Order placed, cancelled, rejected, executed events
+// - continuationToken: For pagination
 ⋮----
-async function getCandlesWithTimeRange()
+async function getOrderEventsBySymbol()
 ⋮----
-// Get candles for specific time range
+// Filter order events by symbol
 ⋮----
-from: Math.floor((Date.now() - 86400000 * 7) / 1000), // 7 days ago (epoch seconds)
-to: Math.floor(Date.now() / 1000), // now (epoch seconds)
+async function getExecutionEvents()
 ⋮----
-async function getCandlesWithCount()
+// Get execution/trade history
 ⋮----
-// Get specific number of most recent candles
+// Response includes for each execution:
+// - execution: Fill details (price, quantity, timestamp)
+// - order: Associated order details
+// - fee: Fee paid
+// - positionSize: Position size after execution
 ⋮----
-tickType: 'mark', // Use mark price candles
+async function getExecutionEventsBySymbol()
 ⋮----
-// Tick types:
-// - trade: Trade price candles
-// - mark: Mark price candles
-// - spot: Spot price candles
+// Filter executions by symbol
 ⋮----
+async function getAccountLog()
+⋮----
+// Get account log (all account activities)
+⋮----
+// Log includes:
+// - futures trade, liquidation, funding rate change
+// - conversions, transfers, settlements
+// - interest payments, fees
+⋮----
+async function getAccountLogFiltered()
+⋮----
+// Filter account log by info types
+⋮----
+async function enableFuturesSubTrading()
+⋮----
+async function getSubaccountTradingStatus()
+⋮----
+async function getSubaccounts()
 // Uncomment the function you want to test:
 ⋮----
-// getAllTickers();
-// getTickerBySymbol();
-// getOrderBook();
-// getTradeHistory();
-// getTradeHistoryWithTime();
-// getInstruments();
-// getFeeSchedules();
-// getPublicExecutionEvents();
-// getPublicOrderEvents();
-// getPublicMarkPriceEvents();
-// getCandles();
-// getCandlesWithTimeRange();
-// getCandlesWithCount();
-
-================
-File: examples/Derivatives/WebSockets/publicWs.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import {
-  DefaultLogger,
-  LogParams,
-  WebsocketClient,
-  WS_KEY_MAP,
-  WSTopicRequest,
-} from '../../../src/index.js';
-import { WSDerivativesTopic } from '../../../src/types/websockets/ws-subscriptions.js';
-// normally you should install this module via npm: `npm install @siebly/kraken-api` and import the module:
-// import { LogParams, WebsocketClient, WsTopicRequest } from '@siebly/kraken-api';
-⋮----
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-⋮----
-// console.log(new Date(), '--> trace', ...params);
-⋮----
-async function start()
-⋮----
-/**
-   * The WebsocketClient is the core class to manage WebSocket subscriptions. Give it the topics you want to subscribe to, and it will handle the rest:
-   * - Connection management (connect, disconnect, reconnect)
-   * - Authentication for private topics
-   * - Subscription management (subscribe, unsubscribe, resubscribe on reconnect)
-   * - Message handling (dispatch messages to appropriate handlers)
-   *
-   * All you need to do is provide the topics you want to subscribe to when calling `subscribe()`, and the client will take care of the rest.
-   *
-   * Here we create a WebsocketClient instance without API key/secret, since we're only connecting to public topics.
-   *
-   * In terms of product groups such as Spot, Derivatives, etc., the WebsocketClient understand the product group from the WsKey you provide when subscribing. For example, using `WS_KEY_MAP.spotPrivateV2` indicates that the subscription is for Spot private topics, as shown below.
-   *
-   * Refer to WS_KEY_MAP in the source code for all available WsKey options.
-   */
-⋮----
-// apiKey: key,
-// apiSecret: secret,
-⋮----
-// Data received
-⋮----
-// Something happened, attempting to reconnect
-⋮----
-// Reconnect successful
-⋮----
-// Connection closed. If unexpected, expect reconnect -> reconnected.
-⋮----
-// Reply to a request, e.g. "subscribe"/"unsubscribe"/"authenticate"
-⋮----
-/**
-   * The below examples demonstrate how you can subscribe to public topics.
-   *
-   * Do note that all of these include the "derivativesPublicV1" WsKey reference. This tells the WebsocketClient to use the private "wss://futures.kraken.com/ws/v1" endpoint for these private subscription requests. It will also automatically authenticate the connection when it is established.
-   */
-⋮----
-// Ticker: https://docs.kraken.com/api/docs/futures-api/websocket/ticker
-⋮----
-// client.subscribe(publicTickerTopicRequest, WS_KEY_MAP.derivativesPublicV1);
-⋮----
-// Ticker Lite: https://docs.kraken.com/api/docs/futures-api/websocket/ticker
-⋮----
-// client.subscribe(
-//   publicTickerLiteTopicRequest,
-//   WS_KEY_MAP.derivativesPublicV1,
-// );
-⋮----
-// Book: https://docs.kraken.com/api/docs/futures-api/websocket/ticker
-⋮----
-// client.subscribe(publicBookTopicRequest, WS_KEY_MAP.derivativesPublicV1);
-⋮----
-// Trade: https://docs.kraken.com/api/docs/futures-api/websocket/ticker
+// getWallets();
+// getOpenPositions();
+// getFills();
+// getFillsBeforeTime();
+// initiateWalletTransfer();
+// transferFuturesToSpot();
+// getOrderEvents();
+// getOrderEventsBySymbol();
+// getExecutionEvents();
+// getExecutionEventsBySymbol();
+// getAccountLog();
+// getAccountLogFiltered();
+// enableFuturesSubTrading();
+// getSubaccountTradingStatus();
+// getSubaccounts();
 
 ================
 File: examples/Derivatives/WebSockets/testnetWs.ts
@@ -3296,417 +3961,6 @@ async function start()
 // Notification: https://docs.kraken.com/api/docs/futures-api/websocket/notifications
 
 ================
-File: examples/Spot/Private/account.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { SpotClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call Kraken API endpoint with either node.js,
-// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
-// for ACCOUNT INFORMATION
-⋮----
-/**
- * import { SpotClient } from '@siebly/kraken-api';
- */
-⋮----
-// initialise the client
-/**
- *
- * Kraken API uses API Key and Private Key (base64 encoded)
- *
- * Example:
- * {
- *   apiKey: 'your-api-key',
- *   apiSecret: 'your-base64-encoded-private-key',
- * }
- *
- * API Key Permissions Required:
- * - Funds permissions - Query
- * - Data - Query ledger entries
- *
- */
-⋮----
-async function getAccountBalance()
-⋮----
-// Get all cash balances (net of pending withdrawals)
-⋮----
-// Note: Staking/Earn assets may have these extensions:
-// .B - balances in new yield-bearing products
-// .F - balances earning automatically in Kraken Rewards
-// .T - tokenized assets
-⋮----
-async function getExtendedBalance()
-⋮----
-// Get extended balances including credits and held amounts
-// Available balance = balance + credit - credit_used - hold_trade
-⋮----
-async function getTradeBalance()
-⋮----
-// Get trade balance summary (margin info)
-⋮----
-// Response includes:
-// - eb: equivalent balance
-// - tb: trade balance
-// - m: margin amount
-// - n: unrealized P&L
-// - e: equity
-// - mf: free margin
-⋮----
-async function getLedgers()
-⋮----
-// Query specific ledger entries by ID
-⋮----
-// Ledger entry types include:
-// - trade, deposit, withdrawal, transfer, margin
-// - adjustment, rollover, spend, receive, settled
-// - credit, staking, reward, dividend, sale, conversion
-⋮----
-async function getLedgersInfo()
-⋮----
-// Get ledger info with filters (returns 50 most recent by default)
-⋮----
-asset: 'XBT', // Filter by asset
-type: 'deposit', // Filter by type
-⋮----
-async function getTradingVolume()
-⋮----
-// Get 30-day USD trading volume and fee schedule
-⋮----
-// Response includes:
-// - currency: volume currency
-// - volume: current trading volume
-// - fees: fee schedule by pair
-// - fees_maker: maker fee schedule
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// getExtendedBalance();
-// getTradeBalance();
-// getLedgers();
-// getLedgersInfo();
-// getTradingVolume();
-
-================
-File: examples/Spot/Private/depositWithdraw.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { SpotClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call Kraken API endpoint with either node.js,
-// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
-// for DEPOSIT AND WITHDRAWAL
-⋮----
-/**
- * import { SpotClient } from '@siebly/kraken-api';
- */
-⋮----
-// initialise the client
-/**
- *
- * Kraken API uses API Key and Private Key (base64 encoded)
- *
- * Example:
- * {
- *   apiKey: 'your-api-key',
- *   apiSecret: 'your-base64-encoded-private-key',
- * }
- *
- * API Key Permissions Required:
- * - Funds permissions - Query
- * - Funds permissions - Deposit
- * - Funds permissions - Withdraw
- * - Data - Query ledger entries
- *
- */
-⋮----
-async function withdrawFunds()
-⋮----
-// Make a withdrawal request
-⋮----
-key: 'btc_2709', // Withdrawal key name from your account
-⋮----
-address: 'bc1kar0ssrr7xf3vy5l6d3lydnwkre5og2zz3f5ldq', // Optional confirmation
-⋮----
-// Response includes:
-// - refid: Reference ID for the withdrawal
-⋮----
-async function getDepositMethods()
-⋮----
-// Get available deposit methods for an asset
-⋮----
-// Response includes:
-// - method: Name of deposit method
-// - limit: Maximum net amount that can be deposited
-// - fee: Fees that will be paid
-// - address-setup-fee: Whether method has setup fee
-// - gen-address: Whether new addresses can be generated
-// - minimum: Minimum net amount
-⋮----
-async function getDepositAddresses()
-⋮----
-// Get or generate deposit address
-⋮----
-new: false, // Set to true to generate new address
-⋮----
-// Response includes:
-// - address: Deposit address
-// - expiretm: Expiration time or 0 if not expiring
-// - new: Whether address has ever been used
-// - tag: Contains tags/memos for XRP, STX, XLM, EOS
-⋮----
-async function generateNewDepositAddress()
-⋮----
-// Generate a new deposit address
-⋮----
-new: true, // Generate new address
-⋮----
-async function getWithdrawalMethods()
-⋮----
-// Get available withdrawal methods
-⋮----
-// Response includes:
-// - asset: Name of asset being withdrawn
-// - method: Name of withdrawal method
-// - network: Blockchain/network name
-// - minimum: Minimum net amount that can be withdrawn
-⋮----
-async function getWithdrawalAddresses()
-⋮----
-// Get withdrawal addresses
-⋮----
-verified: true, // Filter by verification status
-⋮----
-// Response includes:
-// - address: Withdrawal address
-// - asset: Asset name
-// - method: Withdrawal method
-// - key: Withdrawal key name
-// - tag: Tags/memos for XRP, STX, XLM, EOS
-// - verified: Verification status
-⋮----
-async function getWithdrawalAddressByKey()
-⋮----
-// Find withdrawal address by key name
-⋮----
-key: 'btc_2709', // Withdrawal key name
-⋮----
-async function getWithdrawalsStatus()
-⋮----
-// Get status of recent withdrawals
-⋮----
-// Status values:
-// - Initial: withdrawal just created
-// - Pending: withdrawal pending
-// - Settled: withdrawal settled
-// - Success: withdrawal successful
-// - Failure: withdrawal failed
-⋮----
-// Status properties (if available):
-// - cancel-pending: cancelation requested
-// - canceled: canceled
-// - cancel-denied: cancelation denied
-// - return: return transaction by Kraken
-// - onhold: on hold pending review
-⋮----
-async function getWithdrawalsStatusWithPagination()
-⋮----
-// Get withdrawals with pagination
-⋮----
-cursor: true, // Enable pagination
-limit: 10, // Results per page
-⋮----
-async function getDepositsStatus()
-⋮----
-// Get status of recent deposits
-⋮----
-// Similar status values as withdrawals
-⋮----
-async function cancelWithdrawal()
-⋮----
-// Cancel a recent withdrawal (if not yet processed)
-⋮----
-refid: 'AGBSO6T-UFMTTQ-I7KGS6', // Reference ID from withdrawal
-⋮----
-// Returns true if cancellation successful
-⋮----
-async function getWithdrawalInfo()
-⋮----
-// Get withdrawal fee information before withdrawing
-⋮----
-// Response includes:
-// - method: Withdrawal method
-// - limit: Maximum amount that can be withdrawn
-// - amount: Net amount to be withdrawn
-// - fee: Withdrawal fee
-⋮----
-async function transferToFutures()
-⋮----
-async function transferToSubaccount()
-⋮----
-from: 'UID', // get From API, getSubaccounts()
-to: 'UID', // get From API, getSubaccounts()
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// withdrawFunds();
-// getDepositMethods();
-// getDepositAddresses();
-// generateNewDepositAddress();
-// getWithdrawalMethods();
-// getWithdrawalAddresses();
-// getWithdrawalAddressByKey();
-// getWithdrawalsStatus();
-// getWithdrawalsStatusWithPagination();
-// getDepositsStatus();
-// cancelWithdrawal();
-// getWithdrawalInfo();
-// transferToFutures();
-// transferToSubaccount();
-
-================
-File: examples/Spot/Private/orderManagement.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { SpotClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call Kraken API endpoint with either node.js,
-// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
-// for ORDER MANAGEMENT
-⋮----
-/**
- * import { SpotClient } from '@siebly/kraken-api';
- */
-⋮----
-// initialise the client
-/**
- *
- * Kraken API uses API Key and Private Key (base64 encoded)
- *
- * Example:
- * {
- *   apiKey: 'your-api-key',
- *   apiSecret: 'your-base64-encoded-private-key',
- * }
- *
- * API Key Permissions Required:
- * - Funds permissions - Query (for balance)
- * - Orders and trades - Query open orders & trades
- * - Orders and trades - Query closed orders & trades
- *
- */
-⋮----
-async function getTradeBalance()
-⋮----
-// Get trade balance summary
-⋮----
-async function getOpenOrders()
-⋮----
-// Get all open orders
-⋮----
-async function getOpenOrdersWithTrades()
-⋮----
-// Get open orders with related trades
-⋮----
-trades: true, // Include trades related to orders
-⋮----
-async function getOpenOrdersByClientId()
-⋮----
-// Get open orders filtered by client order ID
-⋮----
-async function getClosedOrders()
-⋮----
-// Get closed orders (last 50)
-⋮----
-async function getClosedOrdersWithFilters()
-⋮----
-// Get closed orders with filters
-⋮----
-trades: true, // Include related trades
-start: Math.floor(Date.now() / 1000) - 86400 * 7, // Last 7 days
-closetime: 'close', // Filter by close time
-⋮----
-async function getClosedOrdersByClientId()
-⋮----
-// Get closed orders by client order ID
-⋮----
-async function getOrdersByTxId()
-⋮----
-// Query specific orders by transaction ID
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// getTradeBalance();
-// getOpenOrders();
-// getOpenOrdersWithTrades();
-// getOpenOrdersByClientId();
-// getClosedOrders();
-// getClosedOrdersWithFilters();
-// getClosedOrdersByClientId();
-// getOrdersByTxId();
-
-================
-File: examples/Spot/Private/submitOrder.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { SpotClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call Kraken API endpoint with either node.js,
-// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
-// for SUBMITTING ORDERS
-⋮----
-/**
- * import { SpotClient } from '@siebly/kraken-api';
- */
-⋮----
-// initialise the client
-/**
- *
- * Kraken API uses API Key and Private Key (base64 encoded)
- *
- * Example:
- * {
- *   apiKey: 'your-api-key',
- *   apiSecret: 'your-base64-encoded-private-key',
- * }
- *
- * API Key Permissions Required: Orders and trades - Create & modify orders
- *
- */
-⋮----
-async function submitMarketOrder()
-⋮----
-// submit market spot order
-⋮----
-async function submitLimitOrder()
-⋮----
-// Submit limit spot order
-⋮----
-async function submitLimitOrderWithFlags()
-⋮----
-// Submit post-only limit order (maker-only)
-⋮----
-oflags: 'post', // post-only flag
-timeinforce: 'GTC', // Good-til-cancelled
-⋮----
-async function submitBatchOrders()
-⋮----
-// Submit batch of orders (minimum 2, maximum 15)
-// All orders must be for the same pair
-⋮----
-async function submitBatchOrdersValidateOnly()
-⋮----
-// Validate batch orders without submitting them
-⋮----
-validate: true, // Only validate, don't submit
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// submitLimitOrder();
-// submitLimitOrderWithFlags();
-// submitBatchOrders();
-// submitBatchOrdersValidateOnly();
-
-================
 File: examples/Spot/WebSockets/orderbookLocalWs.ts
 ================
 /**
@@ -3769,103 +4023,6 @@ function sorted(side: Map<string, Level>, highFirst: boolean)
 const sideText = (levels: Level[]) =>
 ⋮----
 // Drop the mismatched book and subscribe again for a fresh snapshot.
-
-================
-File: examples/Spot/WebSockets/publicWs.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import {
-  DefaultLogger,
-  LogParams,
-  WebsocketClient,
-  WS_KEY_MAP,
-  WSTopicRequest,
-} from '../../../src/index.js';
-// normally you should install this module via npm: `npm install @siebly/kraken-api` and import the module:
-// import { LogParams, WebsocketClient, WSTopicRequest } from '@siebly/kraken-api';
-⋮----
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-⋮----
-// console.log('trace', ...params);
-⋮----
-async function start()
-⋮----
-/**
-   * The WebsocketClient is the core class to manage WebSocket subscriptions. Give it the topics you want to subscribe to, and it will handle the rest:
-   * - Connection management (connect, disconnect, reconnect)
-   * - Authentication for private topics
-   * - Subscription management (subscribe, unsubscribe, resubscribe on reconnect)
-   * - Message handling (dispatch messages to appropriate handlers)
-   *
-   * All you need to do is provide the topics you want to subscribe to when calling `subscribe()`, and the client will take care of the rest.
-   *
-   * Here we create a WebsocketClient instance with API key/secret for private topic subscriptions.
-   *
-   * In terms of product groups such as Spot, Derivatives, etc., the WebsocketClient understand the product group from the WsKey you provide when subscribing. For example, using `WS_KEY_MAP.spotPublicV2` indicates that the subscription is for Spot private topics, as shown below.
-   *
-   * Refer to WS_KEY_MAP in the source code for all available WsKey options.
-   */
-⋮----
-// Optional, inject a custom logger
-// const client = new WebsocketClient({}, customLogger);
-⋮----
-// Data received
-⋮----
-// Something happened, attempting to reconnect
-⋮----
-// Reconnect successful
-⋮----
-// Connection closed. If unexpected, expect reconnect -> reconnected.
-⋮----
-// Reply to a request, e.g. "subscribe"/"unsubscribe"/"authenticate"
-⋮----
-// Spot ticker level 1: https://docs.kraken.com/api/docs/websocket-v2/ticker
-⋮----
-// below params are optional:
-// event_trigger: 'bbo', // bbo: on a change in the best-bid-offer price levels.
-// event_trigger: 'trades', // trades: on every trade.
-// snapshot: true, // default: true
-⋮----
-// client.subscribe(tickersRequestWithParams, WS_KEY_MAP.spotPublicV2);
-⋮----
-// Book level 2: https://docs.kraken.com/api/docs/websocket-v2/book
-⋮----
-// below params are optional:
-// depth: 10, // default: 10, Possible values: [10, 25, 100, 500, 1000]
-// snapshot: true, // default: true
-⋮----
-// client.subscribe(bookRequestWithParams, WS_KEY_MAP.spotPublicV2);
-⋮----
-// Candles (OHLC): https://docs.kraken.com/api/docs/websocket-v2/ohlc
-⋮----
-interval: 1, // Possible values: [1, 5, 15, 30, 60, 240, 1440, 10080, 21600]
-⋮----
-// below params are optional:
-// snapshot: true, // default: true
-⋮----
-// client.subscribe(candleOhlcRequestWithParams, WS_KEY_MAP.spotPublicV2);
-⋮----
-// Trades: https://docs.kraken.com/api/docs/websocket-v2/trade
-⋮----
-// below params are optional:
-// snapshot: true, // default: true
-⋮----
-// client.subscribe(tradesRequestWithParams, WS_KEY_MAP.spotPublicV2);
-⋮----
-// Instruments: https://docs.kraken.com/api/docs/websocket-v2/instrument
-⋮----
-// below params are optional:
-// If true, include xStocks in the response, otherwise include crypto spot pairs only:
-include_tokenized_assets: true, // default: false
-// snapshot: true, // default: true
-⋮----
-/**
-     * Either send one topic (with optional params) at a time (as shown above in the commented-out lines)
-     */
-⋮----
-/**
-     * Or send multiple topics in a batch (grouped by ws connection (WsKey))
-     */
 
 ================
 File: src/types/request/affiliate.types.ts
@@ -6113,35 +6270,35 @@ min-release-age=30
 save-exact=true
 
 ================
-File: examples/Derivatives/Private/account.ts
+File: examples/Derivatives/Private/testnet.ts
 ================
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { DerivativesClient } from '../../../src/index.js';
 ⋮----
-// This example shows how to call Kraken API endpoint with either node.js,
+// This example shows how to call Kraken API testnet (demo) endpoints with either node.js,
 // javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
-// for FUTURES ACCOUNT INFORMATION
+//
+// UPDATE: Kraken retired the Futures demo on 14 July 2026. testnet: true throws.
+// There is no replacement demo host. These calls use the live Derivatives REST API.
+// See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
 ⋮----
 /**
  * import { DerivativesClient } from '@siebly/kraken-api';
  */
 ⋮----
-// initialise the client
 /**
+ * Kraken Derivatives has a demo environment (testnet) that you can connect to via WebSocket. All you need to do is set the `testnet` option to `true` when creating the WebsocketClient instance, as shown below.
+ * Everything else behaves exactly the same way.
  *
- * Kraken Futures API uses API Key and API Secret
+ * Note: as of November 2025, only the DerivativesClient supports testnet connections. Kraken refer to this as the "Demo" environment, but it is effectively a testnet.
+ * This is a place to test your API integration. It is not a good place to test strategy performance, as the liquidity and orderbook dynamics are very different to the live environment.
  *
- * Example:
- * {
- *   apiKey: 'your-api-key',
- *   apiSecret: 'your-api-secret',
- * }
- *
- * API Key Permissions Required:
- * - Read access for account information
- * - Withdrawal permissions for transfers
- *
+ * Refer to the following for more information:
+ * https://github.com/tiagosiebler/awesome-crypto-examples/wiki/CEX-Testnets
  */
+⋮----
+// https://demo-futures.kraken.com to create demo account
+// Retired 14 July 2026. Do not set testnet: it throws. There is no replacement demo host.
 ⋮----
 async function getWallets()
 ⋮----
@@ -6195,6 +6352,9 @@ async function initiateWalletTransfer()
 ⋮----
 // Transfer between margin accounts or to/from cash account
 ⋮----
+fromAccount: 'cash', // or margin account name
+toAccount: 'flex', // or other margin account
+⋮----
 // Transfers funds between accounts instantly
 ⋮----
 async function transferFuturesToSpot()
@@ -6246,28 +6406,10 @@ async function getAccountLogFiltered()
 ⋮----
 // Filter account log by info types
 ⋮----
-async function enableFuturesSubTrading()
-⋮----
-async function getSubaccountTradingStatus()
-⋮----
-async function getSubaccounts()
 // Uncomment the function you want to test:
 ⋮----
-// getWallets();
-// getOpenPositions();
-// getFills();
-// getFillsBeforeTime();
 // initiateWalletTransfer();
 // transferFuturesToSpot();
-// getOrderEvents();
-// getOrderEventsBySymbol();
-// getExecutionEvents();
-// getExecutionEventsBySymbol();
-// getAccountLog();
-// getAccountLogFiltered();
-// enableFuturesSubTrading();
-// getSubaccountTradingStatus();
-// getSubaccounts();
 
 ================
 File: src/lib/websocket/websocket-util.ts
@@ -7538,148 +7680,6 @@ private async signWSAPIRequest(
 File: .nvmrc
 ================
 v24.22.3
-
-================
-File: examples/Derivatives/Private/testnet.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { DerivativesClient } from '../../../src/index.js';
-⋮----
-// This example shows how to call Kraken API testnet (demo) endpoints with either node.js,
-// javascript (js) or typescript (ts) with the npm module "@siebly/kraken-api" for Kraken exchange
-//
-// UPDATE: Kraken retired the Futures demo on 14 July 2026. testnet: true throws.
-// There is no replacement demo host. These calls use the live Derivatives REST API.
-// See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
-⋮----
-/**
- * import { DerivativesClient } from '@siebly/kraken-api';
- */
-⋮----
-/**
- * Kraken Derivatives has a demo environment (testnet) that you can connect to via WebSocket. All you need to do is set the `testnet` option to `true` when creating the WebsocketClient instance, as shown below.
- * Everything else behaves exactly the same way.
- *
- * Note: as of November 2025, only the DerivativesClient supports testnet connections. Kraken refer to this as the "Demo" environment, but it is effectively a testnet.
- * This is a place to test your API integration. It is not a good place to test strategy performance, as the liquidity and orderbook dynamics are very different to the live environment.
- *
- * Refer to the following for more information:
- * https://github.com/tiagosiebler/awesome-crypto-examples/wiki/CEX-Testnets
- */
-⋮----
-// https://demo-futures.kraken.com to create demo account
-// Retired 14 July 2026. Do not set testnet: it throws. There is no replacement demo host.
-⋮----
-async function getWallets()
-⋮----
-// Get all wallets (cash and margin accounts)
-⋮----
-// Response includes:
-// - cash: Cash account with balances
-// - flex: Multi-collateral wallet with margin info
-// - Available margin, portfolio value, PnL
-// - Initial/maintenance margin requirements
-// For each margin account:
-//   - balances, auxiliary (pv, pnl, af, funding)
-//   - marginRequirements (im, mm, lt, tt)
-//   - triggerEstimates
-⋮----
-async function getOpenPositions()
-⋮----
-// Get all open Futures positions
-⋮----
-// Response includes for each position:
-// - symbol: Futures symbol
-// - side: long or short
-// - size: Position size
-// - price: Average entry price
-// - fillTime: When position was opened
-// - unrealizedFunding: Unrealized funding
-⋮----
-async function getFills()
-⋮----
-// Get filled orders history (last 100)
-⋮----
-// Response includes for each fill:
-// - fill_id: Unique fill identifier
-// - order_id: Associated order ID
-// - symbol: Futures symbol
-// - side: buy or sell
-// - size: Fill size
-// - price: Fill price
-// - fillTime: Execution time
-// - fillType: maker, taker, liquidation, etc.
-⋮----
-async function getFillsBeforeTime()
-⋮----
-// Get fills before specific time
-⋮----
-lastFillTime: new Date(Date.now() - 86400000).toISOString(), // 24h ago
-⋮----
-// Returns 100 fills before specified time
-⋮----
-async function initiateWalletTransfer()
-⋮----
-// Transfer between margin accounts or to/from cash account
-⋮----
-fromAccount: 'cash', // or margin account name
-toAccount: 'flex', // or other margin account
-⋮----
-// Transfers funds between accounts instantly
-⋮----
-async function transferFuturesToSpot()
-⋮----
-// Move funds from a Futures wallet to the Kraken Spot wallet.
-// Requires withdrawal permission and settles before the response.
-⋮----
-async function getOrderEvents()
-⋮----
-// Get order history events
-⋮----
-sort: 'desc', // desc = newest first
-opened: true, // Include opened orders
-closed: true, // Include closed orders
-⋮----
-// Response includes:
-// - elements: Array of order events
-// - Order placed, cancelled, rejected, executed events
-// - continuationToken: For pagination
-⋮----
-async function getOrderEventsBySymbol()
-⋮----
-// Filter order events by symbol
-⋮----
-async function getExecutionEvents()
-⋮----
-// Get execution/trade history
-⋮----
-// Response includes for each execution:
-// - execution: Fill details (price, quantity, timestamp)
-// - order: Associated order details
-// - fee: Fee paid
-// - positionSize: Position size after execution
-⋮----
-async function getExecutionEventsBySymbol()
-⋮----
-// Filter executions by symbol
-⋮----
-async function getAccountLog()
-⋮----
-// Get account log (all account activities)
-⋮----
-// Log includes:
-// - futures trade, liquidation, funding rate change
-// - conversions, transfers, settlements
-// - interest payments, fees
-⋮----
-async function getAccountLogFiltered()
-⋮----
-// Filter account log by info types
-⋮----
-// Uncomment the function you want to test:
-⋮----
-// initiateWalletTransfer();
-// transferFuturesToSpot();
 
 ================
 File: src/lib/websocket/WsStore.ts
@@ -9325,514 +9325,6 @@ interval: 60 | 300 | 900 | 1800 | 3600 | 14400 | 43200 | 86400 | 604800; // Reso
 to?: number; // Epoch time in seconds, default now
 
 ================
-File: src/lib/BaseRestClient.ts
-================
-import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
-// NOTE: https.Agent is Node.js-only and not available in browser environments
-// Browser builds (via webpack) exclude this module - see webpack.config.js fallback settings
-import https from 'https';
-⋮----
-import { neverGuard } from './misc-util.js';
-import {
-  APIIDMain,
-  APIIDMainKey,
-  CustomFetchRequestInit,
-  getRestBaseUrl,
-  isEmptyObject,
-  REST_CLIENT_TYPE_ENUM,
-  RestClientOptions,
-  RestClientType,
-  serializeParams,
-} from './requestUtils.js';
-import {
-  checkWebCryptoAPISupported,
-  hashMessage,
-  SignAlgorithm,
-  SignEncodeMethod,
-  signMessage,
-  SignMessageOptions,
-} from './webCryptoAPI.js';
-⋮----
-interface SignedRequest<
-  T extends object | undefined = {},
-  TReqData = object,
-  TReqQuery = object,
-> {
-  originalParams: T;
-  paramsWithSign?: T & { sign: string };
-  // all request params intended for request body (e.g. POST)
-  requestData?: TReqData;
-  // all params intended for request query string (e.g. GET)
-  requestQuery?: TReqQuery;
-  serializedParams: string;
-  sign: string;
-  queryParamsWithSign: string;
-  timestamp: number;
-  recvWindow: number;
-  nonce?: string;
-}
-⋮----
-// all request params intended for request body (e.g. POST)
-⋮----
-// all params intended for request query string (e.g. GET)
-⋮----
-interface UnsignedRequest<T extends object | undefined = {}> {
-  originalParams: T;
-  paramsWithSign: T;
-  queryParamsWithSign: undefined;
-}
-⋮----
-type SignMethod = 'kraken';
-⋮----
-/**
- * Some requests require some params to be in the query string and some in the body. Some even support passing params via headers.
- * This type anticipates these are possible in any combination.
- *
- * The request builder will automatically handle where parameters should go.
- */
-type ParamsInQueryBodyOrHeader = {
-  query?: object;
-  body?: object;
-  headers?: object;
-};
-⋮----
-// request: {
-//   url: response.config.url,
-//   method: response.config.method,
-//   data: response.config.data,
-//   headers: response.config.headers,
-// },
-⋮----
-/**
- * Impure, mutates params to remove any values that have a key but are undefined.
- */
-function deleteUndefinedValues(params?: any): void
-⋮----
-/** Copy diagnostic data without retaining credentials or live request objects. */
-⋮----
-/** Reject binary, multipart and stream values (including nested) before signing serialises them */
-function assertCustomFetchParamsSupported(
-  value: unknown,
-  seen = new WeakSet<object>(),
-): void
-⋮----
-function redactErrorData(value: any, seen = new WeakSet<object>()): any
-⋮----
-export abstract class BaseRestClient
-⋮----
-// A unique incrementing nonce
-⋮----
-/** Defines the client type (affecting how requests & signatures behave) */
-abstract getClientType(): RestClientType;
-⋮----
-/**
-   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
-   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
-   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
-   */
-constructor(
-    restClientOptions: RestClientOptions = {},
-    networkOptions: AxiosRequestConfig = {},
-  )
-⋮----
-/** Throw errors if any request params are empty */
-⋮----
-/** in ms == 5 minutes by default */
-⋮----
-/** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
-⋮----
-// If enabled, configure a https agent with keepAlive enabled
-// NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
-// as the 'https' module is excluded via webpack fallback configuration.
-// Browser connection pooling is handled automatically by the browser itself.
-⋮----
-// Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
-⋮----
-// For more advanced configuration, raise an issue on GitHub or use the "networkOptions"
-// parameter to define a custom httpsAgent with the desired properties
-⋮----
-// Check Web Crypto API support when credentials are provided
-⋮----
-// Throw if one of the 3 values is missing, but at least one of them is set
-⋮----
-/**
-   * Generates a timestamp for signing API requests.
-   *
-   * This method can be overridden or customized using `customTimestampFn`
-   * to implement a custom timestamp synchronization mechanism.
-   * If no custom function is provided, it defaults to the current system time.
-   */
-private getSignTimestampMs(): number
-⋮----
-private getNextRequestNonce(): string
-⋮----
-private hasValidCredentials()
-⋮----
-setAccessToken(newAccessToken: string)
-⋮----
-hasAccessToken(): boolean
-⋮----
-protected get(endpoint: string, params?: object)
-⋮----
-// GET only supports params in the query string
-⋮----
-protected post(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-protected getPrivate(endpoint: string, params?: object)
-⋮----
-// GET only supports params in the query string
-⋮----
-protected postPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-protected deletePrivate(
-    endpoint: string,
-    params?: ParamsInQueryBodyOrHeader,
-  )
-⋮----
-protected putPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-// protected patchPrivate(endpoint: string, params?: any) {
-protected patchPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-/**
-   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
-   */
-private async _call(
-    method: Method,
-    endpoint: string,
-    params?: ParamsInQueryBodyOrHeader,
-    isPublicApi?: boolean,
-  ): Promise<any>
-⋮----
-// Sanity check to make sure it's only ever prefixed by one forward slash
-⋮----
-// Check the original params before signing serialises or mutates them.
-⋮----
-// Build a request and handle signature process
-⋮----
-// Dispatch request
-// Await outside the parser chain so caller-owned fetch/network errors retain identity.
-⋮----
-// Throw if API returns an error (e.g. insufficient balance)
-⋮----
-// const res = {
-//   result: 'error',
-//   error: 'authenticationError',
-//   serverTime: '2025-10-29T15:02:39.341Z',
-// };
-⋮----
-// Keep useful diagnostics, not Axios adapters, agents or sockets.
-// The original query/body are already included in params above.
-⋮----
-private async sendWithCustomFetch(
-    options: AxiosRequestConfig,
-  ): Promise<
-    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
-  >
-⋮----
-// Match axios's default handling of non-JSON responses.
-⋮----
-/**
-   * @private generic handler to parse request exceptions
-   */
-parseException(e: any, requestParams: any): unknown
-⋮----
-// Something happened in setting up the request that triggered an error
-⋮----
-// Non-axios values pass through untouched.
-⋮----
-// Do not expose Axios config/request objects (including signed headers).
-⋮----
-// The request was made and the server responded with a status code
-// that falls out of the range of 2xx
-⋮----
-// console.error('err: ', response?.data);
-⋮----
-// Prevent credentials from leaking into error messages
-⋮----
-private getDiagnosticRequestOptions()
-⋮----
-// Exclude credentials, custom signers, URLs, headers, and unknown options.
-⋮----
-private async signMessage(
-    paramsStr: string,
-    secret: string,
-    method: SignEncodeMethod,
-    algorithm: SignAlgorithm,
-    options?: SignMessageOptions,
-  ): Promise<string>
-⋮----
-/**
-   * @private sign request and set recv window
-   */
-private async signRequest<
-    T extends ParamsInQueryBodyOrHeader | undefined = {},
-  >(
-    data: T,
-    endpoint: string,
-    method: Method,
-    signMethod: SignMethod,
-  ): Promise<SignedRequest<T>>
-⋮----
-// handle JSON preprocessing for requests, including embedded stringify
-⋮----
-// Don't prefix with ? as part of sign. Prefix after sign
-⋮----
-// Array values are repeated into key value pairs
-// E.g. orderIds:[1,2] becomes orderIds=1&orderIds=2
-⋮----
-// Set default nonce, if not set yet
-⋮----
-// Allow nonce override in reuqest
-// Should never fallback to new nonce, since it's pre-set above with default val
-⋮----
-// for spot, serialise GET params, use JSON for POST
-⋮----
-// Only sign when no access token is provided
-⋮----
-// node:crypto equivalent
-// const sign = createHmac(
-//   'sha512',
-//   Buffer.from(this.apiSecret!, 'base64'),
-// )
-//   .update(signMessage, 'binary')
-//   .digest('base64');
-⋮----
-// Check if this is a base64 decoding error (invalid API credentials)
-⋮----
-// Re-throw other errors as-is
-⋮----
-// ONLY the query params. The rest goes in the body, if there is a body.
-⋮----
-const nonce = ''; //this.getNextRequestNonce();
-⋮----
-// Only sign when no access token is provided
-⋮----
-// node:crypto equivalent
-// const sign = createHmac(
-//   'sha512',
-//   Buffer.from(this.apiSecret!, 'base64'),
-// )
-//   .update(signMessage, 'binary')
-//   .digest('base64');
-⋮----
-// Submitted as query string in form body
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: true,
-  ): Promise<UnsignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: false | undefined,
-  ): Promise<SignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: boolean,
-  )
-⋮----
-/** Returns an axios request object. Handles signing process automatically if this is a private API call */
-private async buildRequest(
-    method: Method,
-    endpoint: string,
-    url: string,
-    params?: ParamsInQueryBodyOrHeader,
-    isPublicApi?: boolean,
-  ): Promise<AxiosRequestConfig>
-
-================
-File: src/lib/requestUtils.ts
-================
-/**
- * Used to switch how authentication/requests work under the hood
- */
-⋮----
-/** Spot */
-⋮----
-/** Futures */
-⋮----
-/** Institutional */
-⋮----
-/** Partner */
-⋮----
-/** Affiliate reporting */
-⋮----
-export type RestClientType =
-  (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
-⋮----
-/**
- * Kraken decommissioned demo-futures.kraken.com at 13:00 UTC on 14 July 2026.
- * No replacement demo host exists, and Spot never had a testnet.
- */
-⋮----
-export interface CustomFetchRequestInit {
-  method: string;
-  headers: Record<string, string>;
-  body?: string;
-  signal?: AbortSignal;
-}
-⋮----
-export interface CustomFetchResponse {
-  status: number;
-  statusText: string;
-  headers: { forEach(callback: (value: string, key: string) => void): void };
-  text(): Promise<string>;
-}
-⋮----
-headers:
-text(): Promise<string>;
-⋮----
-export type CustomFetch = (
-  url: string,
-  init: CustomFetchRequestInit,
-) => Promise<CustomFetchResponse>;
-⋮----
-export interface RestClientOptions {
-  /**
-   * Optional fetch-compatible transport instead of axios (e.g. native fetch or a Workers wrapper).
-   * Axios request options, adapters, agents and interceptors are ignored, except timeout,
-   * which uses AbortSignal.timeout() when supported. Default: unset (axios).
-   */
-  customFetch?: CustomFetch;
-
-  /** Your API key */
-  apiKey?: string;
-
-  /** Your API secret */
-  apiSecret?: string;
-
-  /**
-   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
-   * There is no replacement demo host, and Spot never had a testnet.
-   *
-   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
-   *
-   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
-   */
-  testnet?: boolean;
-
-  /**
-   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
-   */
-  apiAccessToken?: string;
-
-  /** Default: false. If true, we'll throw errors if any params are undefined */
-  strictParamValidation?: boolean;
-
-  /**
-   * Optionally override API protocol + domain
-   * e.g baseUrl: 'https://api.kraken.com'
-   **/
-  baseUrl?: string;
-
-  /**
-   * Default: true. Whether to post-process request exceptions (and throw them).
-   * Setting false returns raw errors, which may contain credentials; do not log them directly.
-   */
-  parseExceptions?: boolean;
-
-  customTimestampFn?: () => number;
-
-  /**
-   * Enable keep alive for REST API requests (via axios).
-   */
-  keepAlive?: boolean;
-
-  /**
-   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
-   * Only relevant if keepAlive is set to true.
-   * Default: 1000 (defaults comes from https agent)
-   */
-  keepAliveMsecs?: number;
-
-  /**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
-}
-⋮----
-/**
-   * Optional fetch-compatible transport instead of axios (e.g. native fetch or a Workers wrapper).
-   * Axios request options, adapters, agents and interceptors are ignored, except timeout,
-   * which uses AbortSignal.timeout() when supported. Default: unset (axios).
-   */
-⋮----
-/** Your API key */
-⋮----
-/** Your API secret */
-⋮----
-/**
-   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
-   * There is no replacement demo host, and Spot never had a testnet.
-   *
-   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
-   *
-   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
-   */
-⋮----
-/**
-   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
-   */
-⋮----
-/** Default: false. If true, we'll throw errors if any params are undefined */
-⋮----
-/**
-   * Optionally override API protocol + domain
-   * e.g baseUrl: 'https://api.kraken.com'
-   **/
-⋮----
-/**
-   * Default: true. Whether to post-process request exceptions (and throw them).
-   * Setting false returns raw errors, which may contain credentials; do not log them directly.
-   */
-⋮----
-/**
-   * Enable keep alive for REST API requests (via axios).
-   */
-⋮----
-/**
-   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
-   * Only relevant if keepAlive is set to true.
-   * Default: 1000 (defaults comes from https agent)
-   */
-⋮----
-/**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-⋮----
-export function serializeParams<T extends Record<string, any> | undefined = {}>(
-  params: T,
-  strict_validation: boolean | undefined,
-  encodeValues: boolean,
-  prefixWith: string,
-  repeatArrayValuesAsKVPairs: boolean,
-): string
-⋮----
-// Only prefix if there's a value
-⋮----
-export function isEmptyObject(obj: any, acceptStringIfNotEmpty: boolean)
-⋮----
-export function getRestBaseUrl(
-  restClientOptions: RestClientOptions,
-  restClientType: RestClientType,
-): string
-
-================
 File: src/types/request/spot.types.ts
 ================
 /**
@@ -11384,6 +10876,556 @@ export interface OauthCreateFastApiKeyResponse {
 }
 ⋮----
 secret: string; // Only returned on creation
+
+================
+File: src/lib/BaseRestClient.ts
+================
+import axios, { AxiosRequestConfig, AxiosResponse, Method } from 'axios';
+// NOTE: https.Agent is Node.js-only and not available in browser environments
+// Browser builds (via webpack) exclude this module - see webpack.config.js fallback settings
+import https from 'https';
+⋮----
+import { neverGuard } from './misc-util.js';
+import {
+  APIIDMain,
+  APIIDMainKey,
+  assertCustomFetchFnParamsSupported,
+  CustomFetchFnResult,
+  getRestBaseUrl,
+  isEmptyObject,
+  redactErrorData,
+  REST_CLIENT_TYPE_ENUM,
+  RestClientOptions,
+  RestClientType,
+  sendCustomFetchFn,
+  serializeParams,
+} from './requestUtils.js';
+import {
+  checkWebCryptoAPISupported,
+  hashMessage,
+  SignAlgorithm,
+  SignEncodeMethod,
+  signMessage,
+  SignMessageOptions,
+} from './webCryptoAPI.js';
+⋮----
+interface SignedRequest<
+  T extends object | undefined = {},
+  TReqData = object,
+  TReqQuery = object,
+> {
+  originalParams: T;
+  paramsWithSign?: T & { sign: string };
+  // all request params intended for request body (e.g. POST)
+  requestData?: TReqData;
+  // all params intended for request query string (e.g. GET)
+  requestQuery?: TReqQuery;
+  serializedParams: string;
+  sign: string;
+  queryParamsWithSign: string;
+  timestamp: number;
+  recvWindow: number;
+  nonce?: string;
+}
+⋮----
+// all request params intended for request body (e.g. POST)
+⋮----
+// all params intended for request query string (e.g. GET)
+⋮----
+interface UnsignedRequest<T extends object | undefined = {}> {
+  originalParams: T;
+  paramsWithSign: T;
+  queryParamsWithSign: undefined;
+}
+⋮----
+type SignMethod = 'kraken';
+⋮----
+/**
+ * Some requests require some params to be in the query string and some in the body. Some even support passing params via headers.
+ * This type anticipates these are possible in any combination.
+ *
+ * The request builder will automatically handle where parameters should go.
+ */
+type ParamsInQueryBodyOrHeader = {
+  query?: object;
+  body?: object;
+  headers?: object;
+};
+⋮----
+// request: {
+//   url: response.config.url,
+//   method: response.config.method,
+//   data: response.config.data,
+//   headers: response.config.headers,
+// },
+⋮----
+/**
+ * Impure, mutates params to remove any values that have a key but are undefined.
+ */
+function deleteUndefinedValues(params?: any): void
+⋮----
+export abstract class BaseRestClient
+⋮----
+// A unique incrementing nonce
+⋮----
+/** Defines the client type (affecting how requests & signatures behave) */
+abstract getClientType(): RestClientType;
+⋮----
+/**
+   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
+   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
+   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
+   */
+constructor(
+    restClientOptions: RestClientOptions = {},
+    networkOptions: AxiosRequestConfig = {},
+  )
+⋮----
+/** Throw errors if any request params are empty */
+⋮----
+/** in ms == 5 minutes by default */
+⋮----
+/** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
+⋮----
+// If enabled, configure a https agent with keepAlive enabled
+// NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
+// as the 'https' module is excluded via webpack fallback configuration.
+// Browser connection pooling is handled automatically by the browser itself.
+⋮----
+// Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
+⋮----
+// For more advanced configuration, raise an issue on GitHub or use the "networkOptions"
+// parameter to define a custom httpsAgent with the desired properties
+⋮----
+// Check Web Crypto API support when credentials are provided
+⋮----
+// Throw if one of the 3 values is missing, but at least one of them is set
+⋮----
+/**
+   * Generates a timestamp for signing API requests.
+   *
+   * This method can be overridden or customized using `customTimestampFn`
+   * to implement a custom timestamp synchronization mechanism.
+   * If no custom function is provided, it defaults to the current system time.
+   */
+private getSignTimestampMs(): number
+⋮----
+private getNextRequestNonce(): string
+⋮----
+private hasValidCredentials()
+⋮----
+setAccessToken(newAccessToken: string)
+⋮----
+hasAccessToken(): boolean
+⋮----
+protected get(endpoint: string, params?: object)
+⋮----
+// GET only supports params in the query string
+⋮----
+protected post(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+protected getPrivate(endpoint: string, params?: object)
+⋮----
+// GET only supports params in the query string
+⋮----
+protected postPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+protected deletePrivate(
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+  )
+⋮----
+protected putPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+// protected patchPrivate(endpoint: string, params?: any) {
+protected patchPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+/**
+   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
+   */
+private async _call(
+    method: Method,
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+    isPublicApi?: boolean,
+  ): Promise<any>
+⋮----
+// Sanity check to make sure it's only ever prefixed by one forward slash
+⋮----
+// Check the original params before signing serialises or mutates them.
+⋮----
+// Build a request and handle signature process
+⋮----
+// Dispatch request
+// Await outside the parser chain so caller-owned fetch/network errors retain identity.
+⋮----
+// Throw if API returns an error (e.g. insufficient balance)
+⋮----
+// const res = {
+//   result: 'error',
+//   error: 'authenticationError',
+//   serverTime: '2025-10-29T15:02:39.341Z',
+// };
+⋮----
+// Keep useful diagnostics, not Axios adapters, agents or sockets.
+// The original query/body are already included in params above.
+⋮----
+/**
+   * @private generic handler to parse request exceptions
+   */
+parseException(e: any, requestParams: any): unknown
+⋮----
+// Something happened in setting up the request that triggered an error
+⋮----
+// Non-axios values pass through untouched.
+⋮----
+// Do not expose Axios config/request objects (including signed headers).
+⋮----
+// The request was made and the server responded with a status code
+// that falls out of the range of 2xx
+⋮----
+// console.error('err: ', response?.data);
+⋮----
+// Prevent credentials from leaking into error messages
+⋮----
+private getDiagnosticRequestOptions()
+⋮----
+// Exclude credentials, custom signers, URLs, headers, and unknown options.
+⋮----
+private async signMessage(
+    paramsStr: string,
+    secret: string,
+    method: SignEncodeMethod,
+    algorithm: SignAlgorithm,
+    options?: SignMessageOptions,
+  ): Promise<string>
+⋮----
+/**
+   * @private sign request and set recv window
+   */
+private async signRequest<
+    T extends ParamsInQueryBodyOrHeader | undefined = {},
+  >(
+    data: T,
+    endpoint: string,
+    method: Method,
+    signMethod: SignMethod,
+  ): Promise<SignedRequest<T>>
+⋮----
+// handle JSON preprocessing for requests, including embedded stringify
+⋮----
+// Don't prefix with ? as part of sign. Prefix after sign
+⋮----
+// Array values are repeated into key value pairs
+// E.g. orderIds:[1,2] becomes orderIds=1&orderIds=2
+⋮----
+// Set default nonce, if not set yet
+⋮----
+// Allow nonce override in reuqest
+// Should never fallback to new nonce, since it's pre-set above with default val
+⋮----
+// for spot, serialise GET params, use JSON for POST
+⋮----
+// Only sign when no access token is provided
+⋮----
+// node:crypto equivalent
+// const sign = createHmac(
+//   'sha512',
+//   Buffer.from(this.apiSecret!, 'base64'),
+// )
+//   .update(signMessage, 'binary')
+//   .digest('base64');
+⋮----
+// Check if this is a base64 decoding error (invalid API credentials)
+⋮----
+// Re-throw other errors as-is
+⋮----
+// ONLY the query params. The rest goes in the body, if there is a body.
+⋮----
+const nonce = ''; //this.getNextRequestNonce();
+⋮----
+// Only sign when no access token is provided
+⋮----
+// node:crypto equivalent
+// const sign = createHmac(
+//   'sha512',
+//   Buffer.from(this.apiSecret!, 'base64'),
+// )
+//   .update(signMessage, 'binary')
+//   .digest('base64');
+⋮----
+// Submitted as query string in form body
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: true,
+  ): Promise<UnsignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: false | undefined,
+  ): Promise<SignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: boolean,
+  )
+⋮----
+/** Returns an axios request object. Handles signing process automatically if this is a private API call */
+private async buildRequest(
+    method: Method,
+    endpoint: string,
+    url: string,
+    params?: ParamsInQueryBodyOrHeader,
+    isPublicApi?: boolean,
+  ): Promise<AxiosRequestConfig>
+
+================
+File: src/lib/requestUtils.ts
+================
+/**
+ * Used to switch how authentication/requests work under the hood
+ */
+⋮----
+/** Spot */
+⋮----
+/** Futures */
+⋮----
+/** Institutional */
+⋮----
+/** Partner */
+⋮----
+/** Affiliate reporting */
+⋮----
+export type RestClientType =
+  (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
+⋮----
+/**
+ * Kraken decommissioned demo-futures.kraken.com at 13:00 UTC on 14 July 2026.
+ * No replacement demo host exists, and Spot never had a testnet.
+ */
+⋮----
+export interface CustomFetchRequestInit {
+  method: string;
+  headers: Record<string, string>;
+  body?: string;
+  signal?: AbortSignal;
+}
+⋮----
+export interface CustomFetchResponse {
+  status: number;
+  statusText: string;
+  headers: { forEach(callback: (value: string, key: string) => void): void };
+  text(): Promise<string>;
+}
+⋮----
+headers:
+text(): Promise<string>;
+⋮----
+export type CustomFetch = (
+  url: string,
+  init: CustomFetchRequestInit,
+) => Promise<CustomFetchResponse>;
+⋮----
+// --- BEGIN shared customFetchFn transport ---
+/**
+ * Shared custom fetch transport skeleton. Keep this block identical across Siebly SDKs so a fix can be copied everywhere.
+ *
+ * Requires `CustomFetchRequestInit` and `CustomFetchResponse` in scope.
+ * URL building, content-type defaults and non-2xx handling stay in each SDK.
+ */
+⋮----
+/**
+ * Reject binary, multipart and stream values, including nested values.
+ * Call it on the original params before signing, and again on the final body.
+ */
+export function assertCustomFetchFnParamsSupported(
+  value: unknown,
+  seen = new WeakSet<object>(),
+): void
+⋮----
+export interface CustomFetchFnRequest {
+  /** Final request URL, including any query string. */
+  url: string;
+  method?: string;
+  headers?: object | null;
+  data?: unknown;
+  timeout?: number;
+}
+⋮----
+/** Final request URL, including any query string. */
+⋮----
+export interface CustomFetchFnResult {
+  data: any;
+  status: number;
+  statusText: string;
+  headers: Record<string, string>;
+}
+⋮----
+/**
+ * Send one request through a fetch-compatible function and return an axios-like response.
+ * Errors thrown by fetchFn are not caught. Non-2xx responses are returned, not thrown.
+ */
+export async function sendCustomFetchFn(
+  fetchFn: (
+    url: string,
+    init: CustomFetchRequestInit,
+  ) => Promise<CustomFetchResponse>,
+  request: CustomFetchFnRequest,
+): Promise<CustomFetchFnResult>
+⋮----
+// Keep non-JSON bodies as text, as axios does.
+⋮----
+// --- END shared customFetchFn transport ---
+⋮----
+export interface RestClientOptions {
+  /** Your API key */
+  apiKey?: string;
+
+  /** Your API secret */
+  apiSecret?: string;
+
+  /**
+   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
+   * There is no replacement demo host, and Spot never had a testnet.
+   *
+   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
+   *
+   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
+   */
+  testnet?: boolean;
+
+  /**
+   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
+   */
+  apiAccessToken?: string;
+
+  /** Default: false. If true, we'll throw errors if any params are undefined */
+  strictParamValidation?: boolean;
+
+  /**
+   * Optionally override API protocol + domain
+   * e.g baseUrl: 'https://api.kraken.com'
+   **/
+  baseUrl?: string;
+
+  /**
+   * Default: true. Whether to post-process request exceptions (and throw them).
+   * Setting false returns raw errors, which may contain credentials; do not log them directly.
+   */
+  parseExceptions?: boolean;
+
+  customTimestampFn?: () => number;
+
+  /**
+   * Enable keep alive for REST API requests (via axios).
+   */
+  keepAlive?: boolean;
+
+  /**
+   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
+   * Only relevant if keepAlive is set to true.
+   * Default: 1000 (defaults comes from https agent)
+   */
+  keepAliveMsecs?: number;
+
+  /**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
+
+  /**
+   * Set customFetchFn to use a fetch-compatible transport (e.g. native fetch or a Workers wrapper).
+   * Axios request options, adapters, agents and interceptors are ignored, except timeout,
+   * which uses AbortSignal.timeout() when supported. Default: unset (axios).
+   */
+  customFetchFn?: (
+    url: string,
+    init: CustomFetchRequestInit,
+  ) => Promise<CustomFetchResponse>;
+}
+⋮----
+/** Your API key */
+⋮----
+/** Your API secret */
+⋮----
+/**
+   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
+   * There is no replacement demo host, and Spot never had a testnet.
+   *
+   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
+   *
+   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
+   */
+⋮----
+/**
+   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
+   */
+⋮----
+/** Default: false. If true, we'll throw errors if any params are undefined */
+⋮----
+/**
+   * Optionally override API protocol + domain
+   * e.g baseUrl: 'https://api.kraken.com'
+   **/
+⋮----
+/**
+   * Default: true. Whether to post-process request exceptions (and throw them).
+   * Setting false returns raw errors, which may contain credentials; do not log them directly.
+   */
+⋮----
+/**
+   * Enable keep alive for REST API requests (via axios).
+   */
+⋮----
+/**
+   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
+   * Only relevant if keepAlive is set to true.
+   * Default: 1000 (defaults comes from https agent)
+   */
+⋮----
+/**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+⋮----
+/**
+   * Set customFetchFn to use a fetch-compatible transport (e.g. native fetch or a Workers wrapper).
+   * Axios request options, adapters, agents and interceptors are ignored, except timeout,
+   * which uses AbortSignal.timeout() when supported. Default: unset (axios).
+   */
+⋮----
+/** Copy diagnostic data without retaining credentials or live request objects. */
+export function redactErrorData(value: any, seen = new WeakSet<object>()): any
+⋮----
+export function serializeParams<T extends Record<string, any> | undefined = {}>(
+  params: T,
+  strict_validation: boolean | undefined,
+  encodeValues: boolean,
+  prefixWith: string,
+  repeatArrayValuesAsKVPairs: boolean,
+): string
+⋮----
+// Only prefix if there's a value
+⋮----
+export function isEmptyObject(obj: any, acceptStringIfNotEmpty: boolean)
+⋮----
+export function getRestBaseUrl(
+  restClientOptions: RestClientOptions,
+  restClientType: RestClientType,
+): string
 
 ================
 File: src/DerivativesClient.ts
@@ -14972,18 +15014,18 @@ The SDK provides dedicated REST clients for different trading products:
 
 ### Edge runtimes / native fetch (optional)
 
-Pass `customFetch` in REST client options to use native fetch or your own fetcher. The default transport remains axios.
+Pass `customFetchFn` in REST client options to use native fetch or your own fetcher. The default transport remains axios.
 
 ```typescript
 import { SpotClient } from '@siebly/kraken-api';
 
-const client = new SpotClient({ apiKey, apiSecret, customFetch: fetch });
+const client = new SpotClient({ apiKey, apiSecret, customFetchFn: fetch });
 
 // Cloudflare Workers with a service binding / egress fetcher:
 const workerClient = new SpotClient({
   apiKey,
   apiSecret,
-  customFetch: (url, init) => env.MY_FETCHER.fetch(url, init),
+  customFetchFn: (url, init) => env.MY_FETCHER.fetch(url, init),
 });
 ```
 
@@ -14994,7 +15036,7 @@ and exchange errors keep the same shape; errors thrown by your fetcher are retur
 unchanged. Binary/multipart bodies require the default axios transport.
 The `CustomFetch`, `CustomFetchRequestInit` and `CustomFetchResponse` types are
 exported from the package. For REST requests made internally by WebSocket clients,
-pass `customFetch` through their existing `restOptions`.
+pass `customFetchFn` through their existing `restOptions`.
 
 ### Spot Trading
 
