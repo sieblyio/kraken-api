@@ -521,6 +521,9 @@ export abstract class BaseWebsocketClient<
     customUrl?: string | undefined,
     throwOnError?: boolean,
   ): Promise<WSConnectedResult | undefined> {
+    // Keep the parameter for callers using the existing signature.
+    void throwOnError;
+
     if (this.wsStore.isWsOpen(wsKey)) {
       this.logger.error(
         'Refused to connect to ws with existing active connection',
@@ -552,34 +555,41 @@ export abstract class BaseWebsocketClient<
     );
 
     // Return the shared promise immediately, even while URL resolution is pending.
-    void (async () => {
-      try {
-        const url = customUrl || (await this.getWsUrl(wsKey));
-        if (this.connectionAttempts.get(wsKey) !== attempt) {
-          return;
-        }
-        const ws = this.connectToWsUrl(url, wsKey);
-        this.wsStore.setWs(wsKey, ws);
-      } catch (err) {
-        if (this.connectionAttempts.get(wsKey) !== attempt) {
-          return;
-        }
-        const error = err instanceof Error ? err : new Error(String(err));
-        if (throwOnError) deferred.reject?.(err);
-        this.rejectConnectionAttempt(wsKey, error);
-        this.wsStore.rejectAllDeferredPromises(wsKey, error);
-        const canRetry = this.parseWsError('Connection failed', err, wsKey);
-        if (canRetry) {
-          this.reconnectWithDelay(wsKey, this.options.reconnectTimeout!);
-        } else {
-          this.logger.info(
-            'Preventing retry due to error type to prevent deadlock',
-          );
-        }
-      }
-    })().catch((error) => this.emitInternalException(wsKey, error));
+    void this.startConnectionAttempt(wsKey, attempt, customUrl).catch((error) =>
+      this.emitInternalException(wsKey, error),
+    );
 
     return deferred.promise;
+  }
+
+  private async startConnectionAttempt(
+    wsKey: TWSKey,
+    attempt: symbol,
+    customUrl?: string,
+  ): Promise<void> {
+    try {
+      const url = customUrl || (await this.getWsUrl(wsKey));
+      if (this.connectionAttempts.get(wsKey) !== attempt) {
+        return;
+      }
+      const ws = this.connectToWsUrl(url, wsKey);
+      this.wsStore.setWs(wsKey, ws);
+    } catch (err) {
+      if (this.connectionAttempts.get(wsKey) !== attempt) {
+        return;
+      }
+      const error = err instanceof Error ? err : new Error(String(err));
+      this.rejectConnectionAttempt(wsKey, error);
+      this.wsStore.rejectAllDeferredPromises(wsKey, error);
+      const canRetry = this.parseWsError('Connection failed', err, wsKey);
+      if (canRetry) {
+        this.reconnectWithDelay(wsKey, this.options.reconnectTimeout!);
+      } else {
+        this.logger.info(
+          'Preventing retry due to error type to prevent deadlock',
+        );
+      }
+    }
   }
 
   private emitInternalException(wsKey: TWSKey, error: unknown): void {
