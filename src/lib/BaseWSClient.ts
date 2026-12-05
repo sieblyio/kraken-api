@@ -400,6 +400,24 @@ export abstract class BaseWebsocketClient<
     return this.requestSubscribeTopics(wsKey, normalisedTopicRequests);
   }
 
+  protected observeSubscriptionPromise(
+    wsKey: TWSKey,
+    promise: Promise<unknown>,
+  ): void {
+    const attempt = this.connectionAttempts.get(wsKey);
+    void promise.catch((error) => {
+      // Closing clears the attempt. Connection failures clear it and report via parseWsError.
+      if (
+        attempt !== undefined &&
+        this.connectionAttempts.get(wsKey) !== attempt
+      ) {
+        return;
+      }
+
+      this.emitInternalException(wsKey, error);
+    });
+  }
+
   protected async unsubscribeTopicsForWsKey(
     wsTopicRequests: WSTopicRequestOrStringTopic<WSTopic>[],
     wsKey: TWSKey,
