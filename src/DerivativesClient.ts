@@ -758,7 +758,7 @@ export class DerivativesClient extends BaseRestClient {
    * Initiate wallet transfer
    *
    * Transfers funds between Futures cash/margin wallets, including margin accounts with the same collateral currency.
-   * From 12 November 2026, also transfers between any Futures wallet and the Kraken Spot wallet by passing `spot` as fromAccount or toAccount.
+   * From 19 November 2026, also transfers between any Futures wallet and the Kraken Spot wallet by passing `spot` as fromAccount or toAccount.
    * Transfers to or from Spot settle before the response, require an API key with withdrawal permission, and are only available to accounts linked to a Kraken account.
    * Costs 100 rate-limit units for Spot transfers, or 10 between Futures wallets.
    * Possible errors include insufficientFunds, invalidAmount, invalidUnit, invalidCurrency, and transferFailed.
@@ -1088,9 +1088,10 @@ export class DerivativesClient extends BaseRestClient {
    */
   getCandles(params: FuturesGetCandlesParams): Promise<FuturesCandles> {
     const { tickType, symbol, resolution, ...otherParams } = params;
-    return this.get(`api/charts/v1/${tickType}/${symbol}/${resolution}`, {
-      params: otherParams,
-    });
+    return this.get(
+      `api/charts/v1/${tickType}/${symbol}/${resolution}`,
+      otherParams,
+    );
   }
 
   /**

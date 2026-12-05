@@ -1,6 +1,11 @@
 export * from './AffiliateClient.js';
 export * from './DerivativesClient.js';
 export * from './InstitutionalClient.js';
+export type {
+  CustomFetch,
+  CustomFetchRequestInit,
+  CustomFetchResponse,
+} from './lib/requestUtils.js';
 export * from './lib/websocket/logger.js';
 export * from './lib/websocket/websocket-util.js';
 export * from './PartnerClient.js';

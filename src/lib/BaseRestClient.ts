@@ -7,11 +7,15 @@ import { neverGuard } from './misc-util.js';
 import {
   APIIDMain,
   APIIDMainKey,
+  assertCustomFetchFnParamsSupported,
+  CustomFetchFnResult,
   getRestBaseUrl,
   isEmptyObject,
+  redactErrorData,
   REST_CLIENT_TYPE_ENUM,
   RestClientOptions,
   RestClientType,
+  sendCustomFetchFn,
   serializeParams,
 } from './requestUtils.js';
 import {
@@ -172,7 +176,10 @@ export abstract class BaseRestClient {
     // NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
     // as the 'https' module is excluded via webpack fallback configuration.
     // Browser connection pooling is handled automatically by the browser itself.
-    if (this.options.keepAlive) {
+    if (
+      this.options.keepAlive &&
+      typeof this.options.customFetchFn !== 'function'
+    ) {
       // Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
       const existingHttpsAgent = this.globalRequestOptions.httpsAgent as
         | https.Agent
@@ -303,6 +310,11 @@ export abstract class BaseRestClient {
     // Sanity check to make sure it's only ever prefixed by one forward slash
     const requestUrl = this.baseUrl + path;
 
+    if (typeof this.options.customFetchFn === 'function') {
+      // Check the original params before signing serialises or mutates them.
+      assertCustomFetchFnParamsSupported(params);
+    }
+
     // Build a request and handle signature process
     const options = await this.buildRequest(
       method,
@@ -321,7 +333,49 @@ export abstract class BaseRestClient {
     }
 
     // Dispatch request
-    return axios(options)
+    // Await outside the parser chain so caller-owned fetch/network errors retain identity.
+    let fetchResponse: CustomFetchFnResult | undefined;
+    if (typeof this.options.customFetchFn === 'function') {
+      const fetchFn = this.options.customFetchFn;
+      const { data, method, timeout } = options;
+      const headers: Record<string, unknown> = { ...options.headers };
+      const contentTypeKey =
+        Object.keys(headers).find(
+          (key) => key.toLowerCase() === 'content-type',
+        ) ?? 'Content-Type';
+      const contentType = headers[contentTypeKey];
+      if (
+        contentType == null ||
+        contentType === false ||
+        String(contentType) === ''
+      ) {
+        if (data != null && typeof data === 'object') {
+          headers[contentTypeKey] = 'application/json';
+        } else if (
+          ['POST', 'PUT', 'PATCH'].includes(String(method).toUpperCase())
+        ) {
+          headers[contentTypeKey] = 'application/x-www-form-urlencoded';
+        }
+      }
+
+      fetchResponse = await sendCustomFetchFn(fetchFn, {
+        url: axios.getUri({ url: options.url, params: options.params }),
+        method,
+        headers,
+        data,
+        timeout,
+      });
+    }
+    const responsePromise = fetchResponse
+      ? fetchResponse.status >= 200 && fetchResponse.status < 300
+        ? Promise.resolve(fetchResponse)
+        : Promise.reject({
+            response: fetchResponse,
+            message: `Request failed with status code ${fetchResponse.status}`,
+          })
+      : axios(options);
+
+    return responsePromise
       .then((response) => {
         const throable = {
           method,
@@ -374,11 +428,12 @@ export abstract class BaseRestClient {
           requestUrl,
           params,
           options: {
-            ...options,
-            headers: {
-              ...options.headers,
-              APIKey: 'omittedFromError',
-            },
+            // Keep useful diagnostics, not Axios adapters, agents or sockets.
+            // The original query/body are already included in params above.
+            url: options.url,
+            method: options.method,
+            timeout: options.timeout,
+            headers: options.headers,
           },
         }),
       );
@@ -398,8 +453,19 @@ export abstract class BaseRestClient {
         throw e.message;
       }
 
-      // request made but no response received
-      throw e;
+      // Non-axios values pass through untouched.
+      if (!axios.isAxiosError(e)) {
+        throw e;
+      }
+
+      // Do not expose Axios config/request objects (including signed headers).
+      throw Object.assign(new Error(e.message), {
+        code: e.code,
+        name: e.name,
+        stack: e.stack,
+        requestOptions: this.getDiagnosticRequestOptions(),
+        requestParams: redactErrorData(requestParams),
+      });
     }
 
     // The request was made and the server responded with a status code
@@ -407,9 +473,19 @@ export abstract class BaseRestClient {
     const response: AxiosResponse = e.response;
     // console.error('err: ', response?.data);
 
-    throw {
+    const exchangeError = response.data?.error;
+    const message = Array.isArray(exchangeError)
+      ? exchangeError.filter((error) => typeof error === 'string').join('; ')
+      : typeof exchangeError === 'string'
+        ? exchangeError
+        : undefined;
+
+    throw redactErrorData({
       code: response.status,
-      message: response.statusText,
+      message:
+        message ||
+        (typeof response.data?.reason === 'string' && response.data.reason) ||
+        response.statusText,
       body: response.data,
       headers: response.headers,
       requestOptions: {
@@ -418,8 +494,20 @@ export abstract class BaseRestClient {
         apiKey: 'omittedFromError',
         apiSecret: 'omittedFromError',
         apiPassphrase: 'omittedFromError',
+        apiAccessToken: 'omittedFromError',
       },
       requestParams,
+    });
+  }
+
+  private getDiagnosticRequestOptions() {
+    // Exclude credentials, custom signers, URLs, headers, and unknown options.
+    return {
+      testnet: this.options.testnet,
+      strictParamValidation: this.options.strictParamValidation,
+      parseExceptions: this.options.parseExceptions,
+      keepAlive: this.options.keepAlive,
+      keepAliveMsecs: this.options.keepAliveMsecs,
     };
   }
 
@@ -751,7 +839,9 @@ export abstract class BaseRestClient {
     isPublicApi?: boolean,
   ): Promise<AxiosRequestConfig> {
     const options: AxiosRequestConfig = {
-      ...this.globalRequestOptions,
+      ...(typeof this.options.customFetchFn === 'function'
+        ? { timeout: this.globalRequestOptions.timeout }
+        : this.globalRequestOptions),
       url: url,
       method: method,
       headers: {

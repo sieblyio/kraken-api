@@ -174,6 +174,32 @@ The SDK provides dedicated REST clients for different trading products:
 - **InstitutionalClient** - for institutional trading and custody
 - **PartnerClient** - for partner and affiliate operations
 
+### Edge runtimes / native fetch (optional)
+
+Pass `customFetchFn` in REST client options to use native fetch or your own fetcher. The default transport remains axios.
+
+```typescript
+import { SpotClient } from '@siebly/kraken-api';
+
+const client = new SpotClient({ apiKey, apiSecret, customFetchFn: fetch });
+
+// Cloudflare Workers with a service binding / egress fetcher:
+const workerClient = new SpotClient({
+  apiKey,
+  apiSecret,
+  customFetchFn: (url, init) => env.MY_FETCHER.fetch(url, init),
+});
+```
+
+Wrappers can add an AbortSignal or `cache: 'no-store'`. Axios-only request options,
+adapters, agents and interceptors are ignored in this mode, except `timeout`,
+which uses `AbortSignal.timeout()` when available. Response values and parsed HTTP
+and exchange errors keep the same shape; errors thrown by your fetcher are returned
+unchanged. Binary/multipart bodies require the default axios transport.
+The `CustomFetch`, `CustomFetchRequestInit` and `CustomFetchResponse` types are
+exported from the package. For REST requests made internally by WebSocket clients,
+pass `customFetchFn` through their existing `restOptions`.
+
 ### Spot Trading
 
 To use Kraken's Spot APIs, import (or require) the `SpotClient`:
@@ -387,7 +413,7 @@ A raw `ws` socket leaves reconnect, liveness, resubscribe, and auth to you. `Web
 - Heartbeats (native ping/pong, plus Kraken `heartbeat` / `pong` frames) so a silent socket is treated as dead and reconnected.
 - Private auth: Spot WebSocket tokens are fetched from REST, cached, and refreshed before they expire. Futures private streams use the signed challenge flow, and a reconnect re-authenticates.
 
-Kraken book payloads include a checksum. This SDK does not validate it. [Spot orderbook over WebSocket](#spot-orderbook-over-websocket) keeps a local book and checks that checksum.
+Keep a validated local book with the [local orderbook example](./examples/Spot/WebSockets/orderbookLocalWs.ts): it applies snapshots and updates, checks the CRC32 checksum and resubscribes on a mismatch.
 
 ```javascript
 import { WebsocketClient } from '@siebly/kraken-api';

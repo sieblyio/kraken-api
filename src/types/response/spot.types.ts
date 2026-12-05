@@ -589,19 +589,19 @@ export interface SpotTradeVolume {
 }
 
 export interface SpotApiKeyInfo {
-  apiKeyName: string;
-  apiKey: string;
+  api_key_name: string;
+  api_key: string;
   nonce: string;
-  nonceWindow: number;
+  nonce_window: string;
   permissions: string[];
   iban: string;
-  validUntil: string;
-  queryFrom: string;
-  queryTo: string;
-  createdTime: string;
-  modifiedTime: string;
-  ipAllowlist: string[];
-  lastUsed: string | null;
+  valid_until: string;
+  query_from: string;
+  query_to: string;
+  created_time: string;
+  modified_time: string;
+  ip_allowlist: string[];
+  last_used: string | null;
 }
 
 export interface SpotRequestExportReportResponse {
