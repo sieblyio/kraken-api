@@ -109,18 +109,12 @@ export class WebsocketClient extends BaseWebsocketClient<WsKey, any> {
     wsKey: WsKey,
   ) {
     if (!Array.isArray(requests)) {
-      this.observeSubscriptionPromise(
-        wsKey,
-        this.subscribeTopicsForWsKey([requests], wsKey),
-      );
+      this.subscribeTopicsForWsKey([requests], wsKey);
       return;
     }
 
     if (requests.length) {
-      this.observeSubscriptionPromise(
-        wsKey,
-        this.subscribeTopicsForWsKey(requests, wsKey),
-      );
+      this.subscribeTopicsForWsKey(requests, wsKey);
     }
   }
 
