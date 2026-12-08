@@ -166,11 +166,14 @@ export abstract class BaseRestClient {
       ...restClientOptions,
     };
 
+    const hasCustomFetchFn = typeof this.options.customFetchFn === 'function';
     this.globalRequestOptions = {
       /** in ms == 5 minutes by default */
       timeout: 1000 * 60 * 5,
       /** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
-      ...networkOptions,
+      ...(hasCustomFetchFn
+        ? { timeout: networkOptions.timeout ?? 1000 * 60 * 5 }
+        : networkOptions),
       headers: {
         UserAgent: '@siebly/kraken-api',
         locale: 'en-US',
@@ -181,10 +184,7 @@ export abstract class BaseRestClient {
     // NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
     // as the 'https' module is excluded via webpack fallback configuration.
     // Browser connection pooling is handled automatically by the browser itself.
-    if (
-      this.options.keepAlive &&
-      typeof this.options.customFetchFn !== 'function'
-    ) {
+    if (this.options.keepAlive && !hasCustomFetchFn) {
       // Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
       const existingHttpsAgent = this.globalRequestOptions.httpsAgent as
         | https.Agent
@@ -316,7 +316,6 @@ export abstract class BaseRestClient {
     const requestUrl = this.baseUrl + path;
 
     if (typeof this.options.customFetchFn === 'function') {
-      // Check the original params before signing serialises or mutates them.
       assertCustomFetchFnParamsSupported(params);
     }
 
@@ -337,50 +336,58 @@ export abstract class BaseRestClient {
       );
     }
 
-    // Dispatch request
-    // Await outside the parser chain so caller-owned fetch/network errors retain identity.
-    let fetchResponse: CustomFetchFnResult | undefined;
+    const requestParams = {
+      method,
+      endpoint,
+      path,
+      requestUrl,
+      params,
+      options: {
+        // Keep useful diagnostics, not Axios adapters, agents or sockets.
+        // The original query/body are already included in params above.
+        url: options.url,
+        method: options.method,
+        timeout: options.timeout,
+        headers: options.headers,
+      },
+    };
+
+    let request: Promise<CustomFetchFnResult | AxiosResponse>;
     if (typeof this.options.customFetchFn === 'function') {
       const fetchFn = this.options.customFetchFn;
-      const { data, method, timeout } = options;
-      const headers: Record<string, unknown> = { ...options.headers };
-      const contentTypeKey =
-        Object.keys(headers).find(
-          (key) => key.toLowerCase() === 'content-type',
-        ) ?? 'Content-Type';
-      const contentType = headers[contentTypeKey];
+      const headers: AxiosRequestConfig['headers'] = { ...options.headers };
       if (
-        contentType == null ||
-        contentType === false ||
-        String(contentType) === ''
+        options.data !== undefined &&
+        !Object.entries(headers).some(
+          ([key, value]) =>
+            key.toLowerCase() === 'content-type' && value != null,
+        )
       ) {
-        if (data != null && typeof data === 'object') {
-          headers[contentTypeKey] = 'application/json';
-        } else if (
-          ['POST', 'PUT', 'PATCH'].includes(String(method).toUpperCase())
-        ) {
-          headers[contentTypeKey] = 'application/x-www-form-urlencoded';
-        }
+        headers['content-type'] = 'application/json';
       }
 
-      fetchResponse = await sendCustomFetchFn(fetchFn, {
+      // Await fetch outside the parsing catch so caller-supplied errors retain identity.
+      const response = await sendCustomFetchFn(fetchFn, {
         url: axios.getUri({ url: options.url, params: options.params }),
-        method,
+        method: options.method,
         headers,
-        data,
-        timeout,
+        data: options.data,
+        timeout: options.timeout,
       });
+      if (response.status < 200 || response.status >= 300) {
+        this.parseException(
+          {
+            response,
+            message: `Request failed with status code ${response.status}`,
+          },
+          requestParams,
+        );
+      }
+      request = Promise.resolve(response);
+    } else {
+      request = axios(options);
     }
-    const responsePromise = fetchResponse
-      ? fetchResponse.status >= 200 && fetchResponse.status < 300
-        ? Promise.resolve(fetchResponse)
-        : Promise.reject({
-            response: fetchResponse,
-            message: `Request failed with status code ${fetchResponse.status}`,
-          })
-      : axios(options);
-
-    return responsePromise
+    return request
       .then((response) => {
         const throable = {
           method,
@@ -425,23 +432,7 @@ export abstract class BaseRestClient {
 
         throw throable;
       })
-      .catch((e) =>
-        this.parseException(e, {
-          method,
-          endpoint,
-          path,
-          requestUrl,
-          params,
-          options: {
-            // Keep useful diagnostics, not Axios adapters, agents or sockets.
-            // The original query/body are already included in params above.
-            url: options.url,
-            method: options.method,
-            timeout: options.timeout,
-            headers: options.headers,
-          },
-        }),
-      );
+      .catch((e) => this.parseException(e, requestParams));
   }
 
   /**
@@ -452,9 +443,9 @@ export abstract class BaseRestClient {
       throw e;
     }
 
-    // Something happened in setting up the request that triggered an error
+    // Something happened in setting up the request that triggered an Error
     if (!e.response) {
-      if (!e.request) {
+      if (!e.request && e.message) {
         throw e.message;
       }
 
@@ -845,9 +836,7 @@ export abstract class BaseRestClient {
     isPublicApi?: boolean,
   ): Promise<AxiosRequestConfig> {
     const options: AxiosRequestConfig = {
-      ...(typeof this.options.customFetchFn === 'function'
-        ? { timeout: this.globalRequestOptions.timeout }
-        : this.globalRequestOptions),
+      ...this.globalRequestOptions,
       url: url,
       method: method,
       headers: {
