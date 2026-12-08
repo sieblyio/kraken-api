@@ -2149,6 +2149,656 @@ export interface OTCUpdateQuoteParams {
 }
 
 ================
+File: src/types/request/partner.types.ts
+================
+// Partner API request types
+⋮----
+/**
+ * Create User request parameters
+ */
+export interface PartnerCreateUserParams {
+  email: string;
+  external_id: string;
+  tos_version_accepted: number;
+  full_name: {
+    first_name: string;
+    middle_name?: string;
+    last_name: string;
+  };
+  date_of_birth: string; // format: date (YYYY-MM-DD)
+  residence: {
+    line1: string;
+    line2?: string;
+    city: string;
+    postal_code: string;
+    province?: string;
+    country: string; // CountryCode
+  };
+  phone: string; // E.164 format
+  nationalities: string[]; // CountryCode[]
+  occupation:
+    | 'agriculture'
+    | 'business_management'
+    | 'computers_and_it'
+    | 'construction'
+    | 'education'
+    | 'finance'
+    | 'government'
+    | 'healthcare'
+    | 'hospitality'
+    | 'manufacturing'
+    | 'marketing'
+    | 'media'
+    | 'other'
+    | 'science'
+    | 'self_employed'
+    | 'student'
+    | 'transportation'
+    | 'unemployed';
+  city_of_birth?: string;
+  country_of_birth?: string; // CountryCode
+  tax_ids?: Array<{
+    id: string;
+    issuing_country: string; // CountryCode
+  }>;
+  language?: string; // ISO 639-1 language code
+}
+⋮----
+date_of_birth: string; // format: date (YYYY-MM-DD)
+⋮----
+country: string; // CountryCode
+⋮----
+phone: string; // E.164 format
+nationalities: string[]; // CountryCode[]
+⋮----
+country_of_birth?: string; // CountryCode
+⋮----
+issuing_country: string; // CountryCode
+⋮----
+language?: string; // ISO 639-1 language code
+⋮----
+/**
+ * Update User request parameters
+ */
+export interface PartnerUpdateUserParams {
+  user: string;
+  tos_version_accepted?: number;
+  full_name?: {
+    first_name: string;
+    middle_name?: string;
+    last_name: string;
+  };
+  date_of_birth?: string; // format: date (YYYY-MM-DD)
+  city_of_birth?: string;
+  country_of_birth?: string; // CountryCode
+  residence?: {
+    line1: string;
+    line2?: string;
+    city: string;
+    postal_code: string;
+    province?: string;
+    country: string; // CountryCode
+  };
+  phone?: string; // E.164 format
+  nationalities?: string[]; // CountryCode[]
+  tax_ids?: Array<{
+    id: string;
+    issuing_country: string; // CountryCode
+  }>;
+  occupation?:
+    | 'agriculture'
+    | 'business_management'
+    | 'computers_and_it'
+    | 'construction'
+    | 'education'
+    | 'finance'
+    | 'government'
+    | 'healthcare'
+    | 'hospitality'
+    | 'manufacturing'
+    | 'marketing'
+    | 'media'
+    | 'other'
+    | 'science'
+    | 'self_employed'
+    | 'student'
+    | 'transportation'
+    | 'unemployed';
+  language?: string; // ISO 639-1 language code
+}
+⋮----
+date_of_birth?: string; // format: date (YYYY-MM-DD)
+⋮----
+country_of_birth?: string; // CountryCode
+⋮----
+country: string; // CountryCode
+⋮----
+phone?: string; // E.164 format
+nationalities?: string[]; // CountryCode[]
+⋮----
+issuing_country: string; // CountryCode
+⋮----
+language?: string; // ISO 639-1 language code
+⋮----
+/**
+ * Submit Verification request parameters
+ */
+export interface PartnerSubmitVerificationParams {
+  user: string;
+  type: 'identity_document';
+  metadata: {
+    identity: {
+      full_name: {
+        first_name: string;
+        middle_name?: string;
+        last_name: string;
+      };
+      date_of_birth: string; // format: date (YYYY-MM-DD)
+    };
+    document_type:
+      | 'passport'
+      | 'drivers_license'
+      | 'id_card'
+      | 'residence_card'
+      | 'special_permanent_residence_card';
+    document_number: string;
+    issuing_country: string; // CountryCode
+    nationality?: string; // CountryCode
+  };
+  verifier: string; // Name of the verification provider
+  verified_at: string; // ISO 8601 datetime
+  verifier_response?: any;
+  external_verification_id?: string;
+  expiration_date?: string; // ISO 8601 date
+  front: any; // File binary for front side of document
+  back: any; // File binary for back side of document
+  verifier_response_file?: any; // File binary for verifier response
+}
+⋮----
+date_of_birth: string; // format: date (YYYY-MM-DD)
+⋮----
+issuing_country: string; // CountryCode
+nationality?: string; // CountryCode
+⋮----
+verifier: string; // Name of the verification provider
+verified_at: string; // ISO 8601 datetime
+⋮----
+expiration_date?: string; // ISO 8601 date
+front: any; // File binary for front side of document
+back: any; // File binary for back side of document
+verifier_response_file?: any; // File binary for verifier response
+⋮----
+/**
+ * List Assets request parameters
+ */
+export interface PartnerListAssetsParams {
+  'filter[user]'?: string; // IIBAN
+  'filter[assets][]'?: string[]; // AssetName[], max 100
+  'filter[platform_statuses][]'?: Array<
+    | 'enabled'
+    | 'deposit_only'
+    | 'withdrawal_only'
+    | 'funding_temporarily_disabled'
+    | 'disabled'
+  >;
+  'filter[tradable_only]'?: boolean;
+  sort?:
+    | 'trending'
+    | 'market_cap_rank'
+    | '-market_cap_rank'
+    | 'symbol'
+    | '-symbol'
+    | 'name'
+    | '-name'
+    | 'change_percent_1h'
+    | '-change_percent_1h'
+    | 'change_percent_24h'
+    | '-change_percent_24h'
+    | 'change_percent_7d'
+    | '-change_percent_7d'
+    | 'change_percent_30d'
+    | '-change_percent_30d'
+    | 'change_percent_1y'
+    | '-change_percent_1y'
+    | 'listing_date'
+    | '-listing_date';
+  'page[size]'?: number; // 1-100
+  'page[number]'?: number; // >= 1
+  quote?: string; // AssetName, default USD
+  lang?: string; // ISO language code, default en
+}
+⋮----
+'filter[user]'?: string; // IIBAN
+'filter[assets][]'?: string[]; // AssetName[], max 100
+⋮----
+'page[size]'?: number; // 1-100
+'page[number]'?: number; // >= 1
+quote?: string; // AssetName, default USD
+lang?: string; // ISO language code, default en
+⋮----
+/**
+ * Get Asset request parameters
+ */
+export interface PartnerGetAssetParams {
+  asset: string;
+  quote?: string; // AssetName, default USD
+  lang?: string; // ISO language code, default en
+}
+⋮----
+quote?: string; // AssetName, default USD
+lang?: string; // ISO language code, default en
+⋮----
+/**
+ * List Asset Rates request parameters
+ */
+export interface PartnerListAssetRatesParams {
+  asset: string;
+  quote?: string; // AssetName, default USD
+  start_time?: string; // RFC 3339 datetime
+  end_time?: string; // RFC 3339 datetime
+  interval?: string; // ISO 8601 duration (PT15M, PT60M, P1D, etc.)
+}
+⋮----
+quote?: string; // AssetName, default USD
+start_time?: string; // RFC 3339 datetime
+end_time?: string; // RFC 3339 datetime
+interval?: string; // ISO 8601 duration (PT15M, PT60M, P1D, etc.)
+⋮----
+/**
+ * Request Quote request parameters
+ */
+export interface PartnerRequestQuoteParams {
+  user: string; // IIBAN
+  type: 'receive' | 'spend'; // Type of quote
+  amount: {
+    asset_class?: 'currency';
+    asset: string; // AssetName
+    amount: string; // decimal128
+  };
+  quote: {
+    asset: string; // AssetName
+  };
+  fee_bps: string; // Basis points
+  spread_bps: string; // Basis points
+  quote_currency?: string; // AssetName
+}
+⋮----
+user: string; // IIBAN
+type: 'receive' | 'spend'; // Type of quote
+⋮----
+asset: string; // AssetName
+amount: string; // decimal128
+⋮----
+asset: string; // AssetName
+⋮----
+fee_bps: string; // Basis points
+spread_bps: string; // Basis points
+quote_currency?: string; // AssetName
+⋮----
+/**
+ * Get Quote request parameters
+ */
+export interface PartnerGetQuoteParams {
+  quote_id: string;
+  user: string; // IIBAN
+}
+⋮----
+user: string; // IIBAN
+⋮----
+/**
+ * Execute Quote request parameters
+ */
+export interface PartnerExecuteQuoteParams {
+  quote_id: string;
+  user: string; // IIBAN
+}
+⋮----
+user: string; // IIBAN
+⋮----
+/**
+ * Get Portfolio Summary request parameters
+ */
+export interface PartnerGetPortfolioSummaryParams {
+  user: string; // IIBAN
+  quote?: string; // AssetName, default USD
+  'include[current_day_pnl]'?: any; // Include the current day pnl
+}
+⋮----
+user: string; // IIBAN
+quote?: string; // AssetName, default USD
+'include[current_day_pnl]'?: any; // Include the current day pnl
+⋮----
+/**
+ * Get Portfolio History request parameters
+ */
+export interface PartnerGetPortfolioHistoryParams {
+  user: string; // IIBAN
+  'include[assets][]'?: string[]; // AssetName[]
+  'include[total_balance]'?: boolean;
+  'include[total_pnl]'?: boolean;
+  start_date?: string; // date format
+  end_date?: string; // date format
+  resolution?: number; // uint32, default 1
+  quote?: string; // AssetName, default USD
+  cursor?: string; // Pagination cursor
+}
+⋮----
+user: string; // IIBAN
+'include[assets][]'?: string[]; // AssetName[]
+⋮----
+start_date?: string; // date format
+end_date?: string; // date format
+resolution?: number; // uint32, default 1
+quote?: string; // AssetName, default USD
+cursor?: string; // Pagination cursor
+⋮----
+/**
+ * List Portfolio Details request parameters
+ */
+export interface PartnerListPortfolioDetailsParams {
+  user: string; // IIBAN
+  quote?: string; // AssetName, default USD
+}
+⋮----
+user: string; // IIBAN
+quote?: string; // AssetName, default USD
+⋮----
+/**
+ * List Portfolio Transactions request parameters
+ */
+export interface PartnerListPortfolioTransactionsParams {
+  user: string; // IIBAN
+  cursor?: string;
+  types?: Array<'simple_order' | 'simple_order_failed' | 'earn_reward'>;
+  page_size?: number; // uint64
+  assets?: string[]; // AssetName[], max 16 chars each
+  from_time?: string; // date-time
+  until_time?: string; // date-time
+  statuses?: Array<
+    'no_status' | 'unspecified' | 'in_progress' | 'successful' | 'failed'
+  >;
+  ids?: string[];
+  sorting?: 'descending' | 'ascending';
+  ref_ids?: any[]; // Simplified - array of reference ID filter objects
+  quote?: string; // AssetName, max 16 chars
+}
+⋮----
+user: string; // IIBAN
+⋮----
+page_size?: number; // uint64
+assets?: string[]; // AssetName[], max 16 chars each
+from_time?: string; // date-time
+until_time?: string; // date-time
+⋮----
+ref_ids?: any[]; // Simplified - array of reference ID filter objects
+quote?: string; // AssetName, max 16 chars
+⋮----
+/**
+ * Get Earn Summary request parameters
+ */
+export interface PartnerGetEarnSummaryParams {
+  user: string; // IIBAN
+  currency?: string; // max 16 chars
+}
+⋮----
+user: string; // IIBAN
+currency?: string; // max 16 chars
+⋮----
+/**
+ * List Earn Assets request parameters
+ */
+export interface PartnerListEarnAssetsParams {
+  assets?: string[]; // AssetName[], max 16 chars each
+  user?: string; // IIBAN, 14-42 chars
+  currency?: string; // max 16 chars, required if user is set
+}
+⋮----
+assets?: string[]; // AssetName[], max 16 chars each
+user?: string; // IIBAN, 14-42 chars
+currency?: string; // max 16 chars, required if user is set
+⋮----
+/**
+ * Toggle Auto-Earn request parameters
+ */
+export interface PartnerToggleAutoEarnParams {
+  user: string; // IIBAN
+  want_enabled: boolean;
+}
+⋮----
+user: string; // IIBAN
+⋮----
+/**
+ * Withdraw Funds request parameters
+ */
+export interface PartnerWithdrawFundsParams {
+  asset: string; // AssetName, 3-16 chars
+  key: string; // Withdrawal key
+  amount: string; // decimal128
+}
+⋮----
+asset: string; // AssetName, 3-16 chars
+key: string; // Withdrawal key
+amount: string; // decimal128
+⋮----
+/**
+ * List Funding Transactions request parameters
+ */
+export interface PartnerListFundingTransactionsParams {
+  type: 'withdrawal' | 'deposit';
+  cursor?: string;
+  page_size?: number; // uint32, 1-500, default 25
+}
+⋮----
+page_size?: number; // uint32, 1-500, default 25
+⋮----
+/**
+ * List Settlement Reports request parameters
+ */
+export interface PartnerListSettlementReportsParams {
+  'filter[start_date]'?: string; // RFC 3339 datetime
+  'filter[end_date]'?: string; // RFC 3339 datetime
+  'filter[report_type][]'?: Array<'trades' | 'transfers' | 'earn_rewards'>;
+  'page[size]'?: number; // uint32, 1-100, default 20
+  'page[number]'?: number; // uint32, >= 1, default 1
+}
+⋮----
+'filter[start_date]'?: string; // RFC 3339 datetime
+'filter[end_date]'?: string; // RFC 3339 datetime
+⋮----
+'page[size]'?: number; // uint32, 1-100, default 20
+'page[number]'?: number; // uint32, >= 1, default 1
+⋮----
+/**
+ * Get Settlement Report request parameters
+ */
+export interface PartnerGetSettlementReportParams {
+  id: string;
+}
+⋮----
+/**
+ * Get Ramp Limits request parameters
+ */
+export interface PartnerGetRampLimitsParams {
+  in_asset: string; // max 16 chars
+  out_asset: string; // max 16 chars
+  funding_type: string;
+  withdrawal_method: string;
+}
+⋮----
+in_asset: string; // max 16 chars
+out_asset: string; // max 16 chars
+⋮----
+/**
+ * Get Ramp Prospective Quote request parameters
+ */
+export interface PartnerGetRampProspectiveQuoteParams {
+  in_asset: string; // max 16 chars
+  in_amount: string; // decimal128
+  out_asset: string; // max 16 chars
+  funding_type: string;
+  withdrawal_method: string;
+}
+⋮----
+in_asset: string; // max 16 chars
+in_amount: string; // decimal128
+out_asset: string; // max 16 chars
+⋮----
+/**
+ * Embed Custom Orders - Create Custom Order request parameters
+ * Price-triggered custom orders. User in query, body has trigger, action, name.
+ */
+export interface PartnerCreateCustomOrderParams {
+  user: string; // IIBAN, 14-42 chars
+  trigger: {
+    type: 'price';
+    base_asset: string; // <= 16 chars
+    quote_asset: string; // <= 16 chars
+    target_price: string;
+    condition: 'gte' | 'lte';
+  };
+  action: {
+    type: 'receive' | 'spend';
+    amount: {
+      asset_class?: 'currency';
+      asset: string; // <= 16 chars
+      amount: string;
+    };
+    quote: {
+      asset: string; // <= 16 chars
+      fee_bps: string; // 1-5 digits
+      spread_bps: string; // 1-5 digits
+    };
+  };
+  name: string;
+}
+⋮----
+user: string; // IIBAN, 14-42 chars
+⋮----
+base_asset: string; // <= 16 chars
+quote_asset: string; // <= 16 chars
+⋮----
+asset: string; // <= 16 chars
+⋮----
+asset: string; // <= 16 chars
+fee_bps: string; // 1-5 digits
+spread_bps: string; // 1-5 digits
+⋮----
+/**
+ * Embed Custom Orders - List Custom Orders request parameters
+ */
+export interface PartnerListCustomOrdersParams {
+  user: string; // IIBAN, 14-42 chars
+  statuses?: Array<'active' | 'cancelled' | 'completed'>;
+  cursor?: string;
+}
+⋮----
+user: string; // IIBAN, 14-42 chars
+⋮----
+/**
+ * Embed Custom Orders - Get Custom Order request parameters
+ */
+export interface PartnerGetCustomOrderParams {
+  user: string; // IIBAN, 14-42 chars
+  order_id: string;
+}
+⋮----
+user: string; // IIBAN, 14-42 chars
+⋮----
+/**
+ * Embed Custom Orders - Cancel Custom Order request parameters
+ */
+export interface PartnerCancelCustomOrderParams {
+  user: string; // IIBAN, 14-42 chars
+  id: string; // order id
+}
+⋮----
+user: string; // IIBAN, 14-42 chars
+id: string; // order id
+⋮----
+/**
+ * Embed Quotes (RFQ) - Get Quote Limits request parameters
+ */
+export interface PartnerGetQuoteLimitsParams {
+  user: string; // IIBAN, 14-42 chars
+  base_asset: string; // <= 16 chars
+  quote_asset: string; // <= 16 chars
+  type: 'receive' | 'spend';
+  quote_currency?: string; // <= 16 chars
+}
+⋮----
+user: string; // IIBAN, 14-42 chars
+base_asset: string; // <= 16 chars
+quote_asset: string; // <= 16 chars
+⋮----
+quote_currency?: string; // <= 16 chars
+⋮----
+/**
+ * Embed Quotes (RFQ) - Request Prospective Quote request parameters
+ */
+export interface PartnerRequestProspectiveQuoteParams {
+  user: string; // IIBAN, 14-42 chars
+  action: {
+    type: 'receive' | 'spend';
+    amount: {
+      asset_class?: 'currency';
+      asset: string; // <= 16 chars
+      amount: string;
+    };
+    quote: {
+      asset: string; // <= 16 chars
+      fee_bps: string; // 1-5 digits
+      spread_bps: string; // 1-5 digits
+    };
+  };
+  trigger?: {
+    type: 'price';
+    base_asset: string;
+    quote_asset: string;
+    target_price: string;
+    condition: 'gte' | 'lte';
+  };
+  quote_currency?: string; // <= 16 chars
+}
+⋮----
+user: string; // IIBAN, 14-42 chars
+⋮----
+asset: string; // <= 16 chars
+⋮----
+asset: string; // <= 16 chars
+fee_bps: string; // 1-5 digits
+spread_bps: string; // 1-5 digits
+⋮----
+quote_currency?: string; // <= 16 chars
+⋮----
+/**
+ * Get Ramp Checkout URL request parameters
+ */
+export interface PartnerGetRampCheckoutUrlParams {
+  in_asset: string; // max 16 chars
+  in_amount: string; // decimal128
+  out_asset: string; // max 16 chars
+  funding_type: string;
+  withdrawal_method: string;
+  country?: string; // max 2 chars, ISO 3166-1 alpha-2
+  redirect_url?: string; // URI
+  network?: string;
+  external_user_id?: string; // max 36 chars
+  external_transaction_id?: string; // max 36 chars
+  external_metadata?: string; // max 1000 chars
+}
+⋮----
+in_asset: string; // max 16 chars
+in_amount: string; // decimal128
+out_asset: string; // max 16 chars
+⋮----
+country?: string; // max 2 chars, ISO 3166-1 alpha-2
+redirect_url?: string; // URI
+⋮----
+external_user_id?: string; // max 36 chars
+external_transaction_id?: string; // max 36 chars
+external_metadata?: string; // max 1000 chars
+
+================
 File: src/types/response/institutional.types.ts
 ================
 // Custody API - Response Types
@@ -2710,6 +3360,619 @@ export interface OTCCheckClientResponse {
 }
 
 ================
+File: src/types/response/partner.types.ts
+================
+// Partner API response types
+⋮----
+/**
+ * Create User response
+ */
+export interface PartnerCreateUserResponse {
+  result: {
+    user: {
+      iiban: string; // Internet International Bank Account Number (IIBAN), 14-42 characters
+    };
+  };
+}
+⋮----
+iiban: string; // Internet International Bank Account Number (IIBAN), 14-42 characters
+⋮----
+/**
+ * Get User response
+ */
+export interface PartnerGetUserResponse {
+  result?: {
+    user: string; // Kraken-assigned account id, 14-42 characters
+    external_id?: string; // Optional external ID for the user set by the partner
+    user_type: 'individual' | 'corporate'; // Type of the user
+    status: {
+      state: string; // e.g., "ok"
+      required_actions?: any[]; // Simplified - array of required action objects
+    };
+    created_at: string; // ISO 8601 datetime
+  };
+}
+⋮----
+user: string; // Kraken-assigned account id, 14-42 characters
+external_id?: string; // Optional external ID for the user set by the partner
+user_type: 'individual' | 'corporate'; // Type of the user
+⋮----
+state: string; // e.g., "ok"
+required_actions?: any[]; // Simplified - array of required action objects
+⋮----
+created_at: string; // ISO 8601 datetime
+⋮----
+/**
+ * Update User response
+ */
+export interface PartnerUpdateUserResponse {
+  result?: 'success';
+}
+⋮----
+/**
+ * Submit Verification response
+ */
+export interface PartnerSubmitVerificationResponse {
+  result?: {
+    verification_id: string;
+  };
+}
+⋮----
+/**
+ * List Assets response
+ */
+export interface PartnerListAssetsResponse {
+  result: {
+    assets: any[]; // Simplified - array of asset objects
+    links: any; // Pagination links
+    meta: {
+      total_items?: number;
+      total_pages?: number;
+      page_size?: number;
+      page_number?: number;
+    };
+  };
+}
+⋮----
+assets: any[]; // Simplified - array of asset objects
+links: any; // Pagination links
+⋮----
+/**
+ * Get Asset response
+ */
+export interface PartnerGetAssetResponse {
+  result: any; // Simplified - asset details object
+}
+⋮----
+result: any; // Simplified - asset details object
+⋮----
+/**
+ * List Asset Rates response
+ */
+export interface PartnerListAssetRatesResponse {
+  result: {
+    rates: Array<{
+      timestamp: string; // RFC 3339 datetime
+      price: string; // decimal128
+    }>;
+    meta: any; // Simplified - metadata object
+  };
+}
+⋮----
+timestamp: string; // RFC 3339 datetime
+price: string; // decimal128
+⋮----
+meta: any; // Simplified - metadata object
+⋮----
+/**
+ * Request Quote response
+ */
+export interface PartnerRequestQuoteResponse {
+  result: {
+    quote_id: string;
+    type: 'receive' | 'spend';
+    status: any; // Simplified - status object
+    expires: string; // ISO 8601 datetime
+    spend: any; // Simplified - spend details object
+    quoted_spend?: any; // Simplified - optional quoted spend object
+    receive: any; // Simplified - receive details object
+    quoted_receive?: any; // Simplified - optional quoted receive object
+    unit_price: any; // Simplified - unit price object
+    quoted_unit_price?: any; // Simplified - optional quoted unit price object
+  };
+}
+⋮----
+status: any; // Simplified - status object
+expires: string; // ISO 8601 datetime
+spend: any; // Simplified - spend details object
+quoted_spend?: any; // Simplified - optional quoted spend object
+receive: any; // Simplified - receive details object
+quoted_receive?: any; // Simplified - optional quoted receive object
+unit_price: any; // Simplified - unit price object
+quoted_unit_price?: any; // Simplified - optional quoted unit price object
+⋮----
+/**
+ * Get Quote response
+ */
+export interface PartnerGetQuoteResponse {
+  result?: {
+    quote_id: string;
+    transaction_id?: string;
+    type: 'receive' | 'spend';
+    status: any; // Simplified - status object
+    expires: string; // ISO 8601 datetime
+    spend: any; // Simplified - spend details object
+    quoted_spend?: any; // Simplified - optional quoted spend object
+    receive: any; // Simplified - receive details object
+    quoted_receive?: any; // Simplified - optional quoted receive object
+    unit_price: any; // Simplified - unit price object
+    quoted_unit_price?: any; // Simplified - optional quoted unit price object
+  };
+}
+⋮----
+status: any; // Simplified - status object
+expires: string; // ISO 8601 datetime
+spend: any; // Simplified - spend details object
+quoted_spend?: any; // Simplified - optional quoted spend object
+receive: any; // Simplified - receive details object
+quoted_receive?: any; // Simplified - optional quoted receive object
+unit_price: any; // Simplified - unit price object
+quoted_unit_price?: any; // Simplified - optional quoted unit price object
+⋮----
+/**
+ * Execute Quote response
+ */
+export interface PartnerExecuteQuoteResponse {
+  result?: {
+    quote_id: string;
+    status: any; // Simplified - status object
+    transaction_id?: string;
+  };
+}
+⋮----
+status: any; // Simplified - status object
+⋮----
+/**
+ * Get Portfolio Summary response
+ */
+export interface PartnerGetPortfolioSummaryResponse {
+  result: {
+    timestamp: string; // ISO 8601 datetime
+    currency: string;
+    portfolio_value: string; // decimal128
+    withheld_value: string; // decimal128
+    open_orders: string; // decimal128
+    available_balance: string; // decimal128
+    lots_upnl?: string; // decimal128
+    cost_basis?: string; // decimal128
+    current_day_pnl?: {
+      since: string; // ISO 8601 datetime
+      pnl: string; // decimal128
+    };
+  };
+}
+⋮----
+timestamp: string; // ISO 8601 datetime
+⋮----
+portfolio_value: string; // decimal128
+withheld_value: string; // decimal128
+open_orders: string; // decimal128
+available_balance: string; // decimal128
+lots_upnl?: string; // decimal128
+cost_basis?: string; // decimal128
+⋮----
+since: string; // ISO 8601 datetime
+pnl: string; // decimal128
+⋮----
+/**
+ * Get Portfolio History response
+ */
+export interface PartnerGetPortfolioHistoryResponse {
+  result: {
+    start_date: string; // RFC3339 date
+    end_date: string; // RFC3339 date
+    next_cursor?: string;
+    currency?: string; // AssetName
+    total_pnl?: string; // decimal128
+    total_pnl_pct?: string; // decimal128
+    history: any[]; // Simplified - array of historical data points
+  };
+}
+⋮----
+start_date: string; // RFC3339 date
+end_date: string; // RFC3339 date
+⋮----
+currency?: string; // AssetName
+total_pnl?: string; // decimal128
+total_pnl_pct?: string; // decimal128
+history: any[]; // Simplified - array of historical data points
+⋮----
+/**
+ * List Portfolio Details response
+ */
+export interface PartnerListPortfolioDetailsResponse {
+  result?: {
+    timestamp: string; // ISO 8601 datetime
+    currency: string;
+    assets: any[]; // Simplified - array of asset detail objects
+  };
+}
+⋮----
+timestamp: string; // ISO 8601 datetime
+⋮----
+assets: any[]; // Simplified - array of asset detail objects
+⋮----
+/**
+ * List Portfolio Transactions response
+ */
+export interface PartnerListPortfolioTransactionsResponse {
+  result?: {
+    transactions: any[]; // Simplified - array of transaction objects
+    stats?: {
+      transactions_seen?: number;
+    };
+    next_cursor?: string;
+  };
+}
+⋮----
+transactions: any[]; // Simplified - array of transaction objects
+⋮----
+/**
+ * Get Earn Summary response
+ */
+export interface PartnerGetEarnSummaryResponse {
+  result: {
+    auto_earn_eligible: boolean;
+    auto_earn_enabled: boolean;
+    auto_earn_last_changed?: string; // ISO 8601 datetime
+    payout_period: string; // ISO 8601 duration
+    total_allocated_converted: string; // decimal128
+    total_rewarded_converted_true_rates: string; // decimal128
+    total_rewarded_converted_current_rate: string; // decimal128
+    num_earning_assets: number; // uint32
+    upcoming_rewards: any[]; // Simplified - array of upcoming reward objects
+  };
+}
+⋮----
+auto_earn_last_changed?: string; // ISO 8601 datetime
+payout_period: string; // ISO 8601 duration
+total_allocated_converted: string; // decimal128
+total_rewarded_converted_true_rates: string; // decimal128
+total_rewarded_converted_current_rate: string; // decimal128
+num_earning_assets: number; // uint32
+upcoming_rewards: any[]; // Simplified - array of upcoming reward objects
+⋮----
+/**
+ * List Earn Assets response
+ */
+export interface PartnerListEarnAssetsResponse {
+  result: {
+    assets: Record<string, any>; // Simplified - object with asset names as keys
+  };
+}
+⋮----
+assets: Record<string, any>; // Simplified - object with asset names as keys
+⋮----
+/**
+ * Toggle Auto-Earn response
+ */
+export interface PartnerToggleAutoEarnResponse {
+  result?: any; // Empty/null on success
+}
+⋮----
+result?: any; // Empty/null on success
+⋮----
+/**
+ * Withdraw Funds response
+ */
+export interface PartnerWithdrawFundsResponse {
+  result?: {
+    reference_id: string;
+  };
+}
+⋮----
+/**
+ * List Funding Transactions response
+ */
+export interface PartnerListFundingTransactionsResponse {
+  result: {
+    transactions: Array<{
+      type: 'withdrawal' | 'deposit';
+      date: string; // ISO 8601 datetime
+      asset: string;
+      amount: string; // decimal128
+      status:
+        | 'initial'
+        | 'pending'
+        | 'settled'
+        | 'success'
+        | 'partial'
+        | 'failure';
+      ref_id: string;
+    }>;
+    next_cursor?: string;
+  };
+}
+⋮----
+date: string; // ISO 8601 datetime
+⋮----
+amount: string; // decimal128
+⋮----
+/**
+ * List Settlement Reports response
+ */
+export interface PartnerListSettlementReportsResponse {
+  result?: {
+    reports: Array<{
+      id: string;
+      date: string; // RFC3339 date
+      type: 'trades' | 'transfers' | 'earn_rewards';
+      size: number; // int64, bytes
+      name: string;
+    }>;
+    links: {
+      self?: string;
+      first?: string;
+      last?: string;
+      prev?: string;
+      next?: string;
+    };
+    meta: {
+      total_items?: number;
+      total_pages?: number;
+      page_size?: number;
+      page_number?: number;
+    };
+  };
+}
+⋮----
+date: string; // RFC3339 date
+⋮----
+size: number; // int64, bytes
+⋮----
+/**
+ * Get Settlement Report response
+ */
+export interface PartnerGetSettlementReportResponse {
+  result?: {
+    id: string;
+    date: string; // RFC3339 date
+    type: 'trades' | 'transfers' | 'earn_rewards';
+    size: number; // int64, bytes
+    name: string;
+    download_url: string;
+    expires_at: string; // ISO 8601 datetime
+  };
+}
+⋮----
+date: string; // RFC3339 date
+⋮----
+size: number; // int64, bytes
+⋮----
+expires_at: string; // ISO 8601 datetime
+⋮----
+/**
+ * List Ramp Buy Crypto Assets response
+ */
+export interface PartnerListRampBuyCryptoAssetsResponse {
+  result: {
+    assets: any[]; // Simplified - array of crypto asset objects
+  };
+}
+⋮----
+assets: any[]; // Simplified - array of crypto asset objects
+⋮----
+/**
+ * List Ramp Fiat Currencies response
+ */
+export interface PartnerListRampFiatCurrenciesResponse {
+  result: {
+    currencies: Array<{
+      asset: string; // AssetName, 3-16 chars
+      asset_class?: 'currency';
+    }>;
+  };
+}
+⋮----
+asset: string; // AssetName, 3-16 chars
+⋮----
+/**
+ * List Ramp Payment Methods response
+ */
+export interface PartnerListRampPaymentMethodsResponse {
+  result: {
+    methods: Array<{
+      funding_type: string;
+      external_id?: string;
+    }>;
+  };
+}
+⋮----
+/**
+ * List Ramp Countries response
+ */
+export interface PartnerListRampCountriesResponse {
+  result: {
+    countries: any[]; // Simplified - array of country objects
+  };
+}
+⋮----
+countries: any[]; // Simplified - array of country objects
+⋮----
+/**
+ * Get Ramp Limits response
+ */
+export interface PartnerGetRampLimitsResponse {
+  result: {
+    limits: any; // Simplified - complex nested limits object
+  };
+}
+⋮----
+limits: any; // Simplified - complex nested limits object
+⋮----
+/**
+ * Get Ramp Prospective Quote response
+ */
+export interface PartnerGetRampProspectiveQuoteResponse {
+  result: {
+    spend: any; // Simplified - asset breakdown object
+    receive: any; // Simplified - asset breakdown object
+    unit_price: any; // Simplified - unit price object
+  };
+}
+⋮----
+spend: any; // Simplified - asset breakdown object
+receive: any; // Simplified - asset breakdown object
+unit_price: any; // Simplified - unit price object
+⋮----
+/**
+ * Get Ramp Checkout URL response
+ */
+export interface PartnerGetRampCheckoutUrlResponse {
+  result: {
+    checkout_url: string; // URI
+    request_data: any; // Simplified - original request payload object
+  };
+}
+⋮----
+checkout_url: string; // URI
+request_data: any; // Simplified - original request payload object
+⋮----
+/** Shared price trigger for custom orders (Embed) */
+export interface PartnerCustomOrderPriceTrigger {
+  type: 'price';
+  base_asset: string;
+  quote_asset: string;
+  target_price: string;
+  condition: 'gte' | 'lte';
+}
+⋮----
+/** Shared action object for custom orders (Embed) */
+export interface PartnerCustomOrderAction {
+  type: 'receive' | 'spend';
+  amount: {
+    asset_class?: 'currency';
+    asset: string;
+    amount: string;
+  };
+  quote: {
+    asset: string;
+    fee_bps: string;
+    spread_bps: string;
+  };
+}
+⋮----
+/** Single custom order in responses */
+export interface PartnerCustomOrder {
+  id: string;
+  name: string;
+  action: PartnerCustomOrderAction;
+  trigger: PartnerCustomOrderPriceTrigger;
+  created_at: string; // date-time
+  updated_at: string; // date-time
+  status:
+    | { status: 'active' }
+    | { status: 'completed' }
+    | { status: 'cancelled' }
+    | { status: 'paused' };
+}
+⋮----
+created_at: string; // date-time
+updated_at: string; // date-time
+⋮----
+/**
+ * Create Custom Order response
+ */
+export interface PartnerCreateCustomOrderResponse {
+  result?: {
+    order: PartnerCustomOrder;
+  };
+}
+⋮----
+/**
+ * List Custom Orders response
+ */
+export interface PartnerListCustomOrdersResponse {
+  result?: {
+    orders: PartnerCustomOrder[];
+    next_cursor?: string;
+  };
+}
+⋮----
+/**
+ * Get Custom Order response
+ */
+export interface PartnerGetCustomOrderResponse {
+  result?: {
+    order: PartnerCustomOrder;
+  };
+}
+⋮----
+/**
+ * Cancel Custom Order response
+ */
+export interface PartnerCancelCustomOrderResponse {
+  result?: {
+    order: PartnerCustomOrder;
+  };
+}
+⋮----
+/** Asset amount object used in quote limits/limits response */
+export interface PartnerQuoteLimitAmount {
+  asset: string;
+  amount: string;
+}
+⋮----
+/**
+ * Get Quote Limits response (RFQ)
+ */
+export interface PartnerGetQuoteLimitsResponse {
+  result?: {
+    asset: string;
+    minimum: string;
+    maximum: string;
+    precision: number;
+    minimum_tradable_amount?: string | null;
+    minimum_in_display?: PartnerQuoteLimitAmount | null;
+    maximum_in_display?: PartnerQuoteLimitAmount | null;
+    minimum_tradable_amount_in_display?: PartnerQuoteLimitAmount | null;
+  };
+}
+⋮----
+/** Spend/receive breakdown in prospective quote */
+export interface PartnerProspectiveQuoteBreakdown {
+  asset: string;
+  asset_class?: 'currency' | null;
+  total: string;
+  fee: string;
+  subtotal: string;
+}
+⋮----
+/** Unit price in prospective quote */
+export interface PartnerProspectiveQuoteUnitPrice {
+  asset: string;
+  asset_class?: 'currency' | null;
+  unit_price: string;
+  denomination_asset: string;
+  denomination_asset_class?: 'currency' | null;
+}
+⋮----
+/**
+ * Request Prospective Quote response (RFQ)
+ */
+export interface PartnerRequestProspectiveQuoteResponse {
+  result?: {
+    type: 'receive' | 'spend';
+    spend: PartnerProspectiveQuoteBreakdown;
+    receive: PartnerProspectiveQuoteBreakdown;
+    unit_price: PartnerProspectiveQuoteUnitPrice;
+    quoted_spend?: PartnerProspectiveQuoteBreakdown | null;
+    quoted_receive?: PartnerProspectiveQuoteBreakdown | null;
+    quoted_unit_price?: PartnerProspectiveQuoteUnitPrice | null;
+  };
+}
+
+================
 File: src/types/response/shared.types.ts
 ================
 import { RestClientOptions } from '../../lib/requestUtils.js';
@@ -3215,6 +4478,476 @@ getOtcExposures(params?: {
    * API Key Permissions Required: Funds permissions - Query and Funds permissions - Deposit
    */
 checkOtcClient(params?: { nonce?: number }): Promise<OTCCheckClientResponse>
+
+================
+File: src/PartnerClient.ts
+================
+import { BaseRestClient } from './lib/BaseRestClient.js';
+import { REST_CLIENT_TYPE_ENUM, RestClientType } from './lib/requestUtils.js';
+import {
+  PartnerCancelCustomOrderParams,
+  PartnerCreateCustomOrderParams,
+  PartnerCreateUserParams,
+  PartnerExecuteQuoteParams,
+  PartnerGetAssetParams,
+  PartnerGetCustomOrderParams,
+  PartnerGetEarnSummaryParams,
+  PartnerGetPortfolioHistoryParams,
+  PartnerGetPortfolioSummaryParams,
+  PartnerGetQuoteLimitsParams,
+  PartnerGetQuoteParams,
+  PartnerGetRampCheckoutUrlParams,
+  PartnerGetRampLimitsParams,
+  PartnerGetRampProspectiveQuoteParams,
+  PartnerGetSettlementReportParams,
+  PartnerListAssetRatesParams,
+  PartnerListAssetsParams,
+  PartnerListCustomOrdersParams,
+  PartnerListEarnAssetsParams,
+  PartnerListFundingTransactionsParams,
+  PartnerListPortfolioDetailsParams,
+  PartnerListPortfolioTransactionsParams,
+  PartnerListSettlementReportsParams,
+  PartnerRequestProspectiveQuoteParams,
+  PartnerRequestQuoteParams,
+  PartnerSubmitVerificationParams,
+  PartnerToggleAutoEarnParams,
+  PartnerUpdateUserParams,
+  PartnerWithdrawFundsParams,
+} from './types/request/partner.types.js';
+import {
+  PartnerCancelCustomOrderResponse,
+  PartnerCreateCustomOrderResponse,
+  PartnerCreateUserResponse,
+  PartnerExecuteQuoteResponse,
+  PartnerGetAssetResponse,
+  PartnerGetCustomOrderResponse,
+  PartnerGetEarnSummaryResponse,
+  PartnerGetPortfolioHistoryResponse,
+  PartnerGetPortfolioSummaryResponse,
+  PartnerGetQuoteLimitsResponse,
+  PartnerGetQuoteResponse,
+  PartnerGetRampCheckoutUrlResponse,
+  PartnerGetRampLimitsResponse,
+  PartnerGetRampProspectiveQuoteResponse,
+  PartnerGetSettlementReportResponse,
+  PartnerGetUserResponse,
+  PartnerListAssetRatesResponse,
+  PartnerListAssetsResponse,
+  PartnerListCustomOrdersResponse,
+  PartnerListEarnAssetsResponse,
+  PartnerListFundingTransactionsResponse,
+  PartnerListPortfolioDetailsResponse,
+  PartnerListPortfolioTransactionsResponse,
+  PartnerListRampBuyCryptoAssetsResponse,
+  PartnerListRampCountriesResponse,
+  PartnerListRampFiatCurrenciesResponse,
+  PartnerListRampPaymentMethodsResponse,
+  PartnerListSettlementReportsResponse,
+  PartnerRequestProspectiveQuoteResponse,
+  PartnerRequestQuoteResponse,
+  PartnerSubmitVerificationResponse,
+  PartnerToggleAutoEarnResponse,
+  PartnerUpdateUserResponse,
+  PartnerWithdrawFundsResponse,
+} from './types/response/partner.types.js';
+⋮----
+/**
+ * The PartnerClient provides integration to the Kraken Partner API.
+ *
+ * Docs:
+ * - https://docs.kraken.com/api/docs/embed-api
+ * - https://docs.kraken.com/api/docs/ramp-api
+ */
+export class PartnerClient extends BaseRestClient
+⋮----
+getClientType(): RestClientType
+⋮----
+/**
+   *
+   * Partner REST API - Embed API - Users
+   *
+   */
+⋮----
+/**
+   * Create User
+   *
+   * Create a new user in the Kraken system.
+   */
+createEmbedUser(
+    params: PartnerCreateUserParams,
+  ): Promise<PartnerCreateUserResponse>
+⋮----
+/**
+   * Get User
+   *
+   * Get a previously created user.
+   */
+getEmbedUser(params: { user: string }): Promise<PartnerGetUserResponse>
+⋮----
+/**
+   * Update User
+   *
+   * Update an existing user's profile.
+   */
+updateEmbedUser(
+    params: PartnerUpdateUserParams,
+  ): Promise<PartnerUpdateUserResponse>
+⋮----
+/**
+   *
+   * Partner REST API - Embed API - Verifications
+   *
+   */
+⋮----
+/**
+   * Submit Verification
+   *
+   * Submit a verification for a user with documents and details.
+   * A verification is defined as a check that has been performed on a user to verify information provided by the user.
+   * Note: This endpoint uses multipart/form-data for file uploads.
+   */
+submitEmbedVerification(
+    params: PartnerSubmitVerificationParams,
+  ): Promise<PartnerSubmitVerificationResponse>
+⋮----
+/**
+   *
+   * Partner REST API - Embed API - Assets
+   *
+   */
+⋮----
+/**
+   * List Assets
+   *
+   * List all assets available on the platform.
+   * This endpoint returns a list of all assets available on the platform.
+   */
+listEmbedAssets(
+    params?: PartnerListAssetsParams,
+  ): Promise<PartnerListAssetsResponse>
+⋮----
+/**
+   * Get Asset
+   *
+   * Get information about a specific asset.
+   */
+getEmbedAsset(
+    params: PartnerGetAssetParams,
+  ): Promise<PartnerGetAssetResponse>
+⋮----
+/**
+   * List Asset Rates
+   *
+   * Returns historical rates for a given asset.
+   * This endpoint returns historical rates for a given asset with timestamp and median price for each period.
+   */
+listEmbedAssetRates(
+    params: PartnerListAssetRatesParams,
+  ): Promise<PartnerListAssetRatesResponse>
+⋮----
+/**
+   *
+   * Partner REST API - Embed API - Quotes
+   *
+   */
+⋮----
+/**
+   * Request Quote
+   *
+   * Request a price quote for an asset, that may be used to execute a trade later on.
+   */
+requestEmbedQuote(
+    params: PartnerRequestQuoteParams,
+  ): Promise<PartnerRequestQuoteResponse>
+⋮----
+/**
+   * Get Quote
+   *
+   * Gets the status of a quote that was previously requested.
+   */
+getEmbedQuote(
+    params: PartnerGetQuoteParams,
+  ): Promise<PartnerGetQuoteResponse>
+⋮----
+/**
+   * Execute Quote
+   *
+   * Executes a quote that was previously requested.
+   */
+executeEmbedQuote(
+    params: PartnerExecuteQuoteParams,
+  ): Promise<PartnerExecuteQuoteResponse>
+⋮----
+/**
+   * Get Quote Limits (RFQ)
+   *
+   * Request minimum, maximum and precision for trade using a given asset pair.
+   */
+getEmbedQuoteLimits(
+    params: PartnerGetQuoteLimitsParams,
+  ): Promise<PartnerGetQuoteLimitsResponse>
+⋮----
+/**
+   * Request Prospective Quote (RFQ)
+   *
+   * Request a prospective quote for an asset pair, to receive an indicative price and fee.
+   */
+requestEmbedProspectiveQuote(
+    params: PartnerRequestProspectiveQuoteParams,
+  ): Promise<PartnerRequestProspectiveQuoteResponse>
+⋮----
+/**
+   *
+   * Partner REST API - Embed API - Custom Orders
+   *
+   */
+⋮----
+/**
+   * Create Custom Order
+   *
+   * Submit a custom order with a specified trigger condition (e.g. price-triggered).
+   */
+createEmbedCustomOrder(
+    params: PartnerCreateCustomOrderParams,
+  ): Promise<PartnerCreateCustomOrderResponse>
+⋮----
+/**
+   * List Custom Orders
+   *
+   * Get a list of custom orders that were previously submitted.
+   */
+listEmbedCustomOrders(
+    params: PartnerListCustomOrdersParams,
+  ): Promise<PartnerListCustomOrdersResponse>
+⋮----
+/**
+   * Get Custom Order
+   *
+   * Get a single custom order by ID.
+   */
+getEmbedCustomOrder(
+    params: PartnerGetCustomOrderParams,
+  ): Promise<PartnerGetCustomOrderResponse>
+⋮----
+/**
+   * Cancel Custom Order
+   *
+   * Cancels a custom order that was previously submitted but not yet completed.
+   */
+cancelEmbedCustomOrder(
+    params: PartnerCancelCustomOrderParams,
+  ): Promise<PartnerCancelCustomOrderResponse>
+⋮----
+/**
+   *
+   * Partner REST API - Embed API - Portfolios
+   *
+   */
+⋮----
+/**
+   * Get Portfolio Summary
+   *
+   * Get the portfolio summary for a user.
+   */
+getEmbedPortfolioSummary(
+    params: PartnerGetPortfolioSummaryParams,
+  ): Promise<PartnerGetPortfolioSummaryResponse>
+⋮----
+/**
+   * Get Portfolio History
+   *
+   * Gets a portfolio's historical balances and valuations over time.
+   * Note: Balance for the last day shows up at UTC + 5h due to processing times.
+   */
+getEmbedPortfolioHistory(
+    params: PartnerGetPortfolioHistoryParams,
+  ): Promise<PartnerGetPortfolioHistoryResponse>
+⋮----
+/**
+   * List Portfolio Details
+   *
+   * Lists owned assets in a user's portfolio.
+   */
+listEmbedPortfolioDetails(
+    params: PartnerListPortfolioDetailsParams,
+  ): Promise<PartnerListPortfolioDetailsResponse>
+⋮----
+/**
+   * List Portfolio Transactions
+   *
+   * Lists the user's trades and transactions.
+   */
+listEmbedPortfolioTransactions(
+    params: PartnerListPortfolioTransactionsParams,
+  ): Promise<PartnerListPortfolioTransactionsResponse>
+⋮----
+/**
+   *
+   * Partner REST API - Embed API - Earn
+   *
+   */
+⋮----
+/**
+   * Get Earn Summary
+   *
+   * Get Earn summary of a user.
+   * Response holds total amounts (all-time). For per-asset granularity, use listEarnAssets().
+   */
+getEmbedEarnSummary(
+    params: PartnerGetEarnSummaryParams,
+  ): Promise<PartnerGetEarnSummaryResponse>
+⋮----
+/**
+   * List Earn Assets
+   *
+   * List Earn Assets.
+   * The user can optionally be passed in the request, which shows active asset allocations of the user in the response.
+   */
+listEmbedEarnAssets(
+    params?: PartnerListEarnAssetsParams,
+  ): Promise<PartnerListEarnAssetsResponse>
+⋮----
+/**
+   * Toggle Auto-Earn
+   *
+   * Toggle Auto-Earn of a user.
+   * Toggling Auto-Earn is an async operation. The response is empty on success.
+   * To fetch the user's current Auto-Earn status, use getEarnSummary().
+   */
+toggleEmbedAutoEarn(
+    params: PartnerToggleAutoEarnParams,
+  ): Promise<PartnerToggleAutoEarnResponse>
+⋮----
+/**
+   *
+   * Partner REST API - Embed API - Transfers
+   *
+   */
+⋮----
+/**
+   * Withdraw Funds
+   *
+   * Withdraw funds.
+   * Note: Currently, this is a master-only operation. No User parameter exists.
+   */
+withdrawEmbedFunds(
+    params: PartnerWithdrawFundsParams,
+  ): Promise<PartnerWithdrawFundsResponse>
+⋮----
+/**
+   * List Funding Transactions
+   *
+   * List Funding transactions.
+   * Funding transactions can be of type withdrawal or deposit.
+   * Note: Currently, this is a master-only operation. No User parameter exists.
+   */
+listEmbedFundingTransactions(
+    params: PartnerListFundingTransactionsParams,
+  ): Promise<PartnerListFundingTransactionsResponse>
+⋮----
+/**
+   *
+   * Partner REST API - Embed API - Reports
+   *
+   */
+⋮----
+/**
+   * List Settlement Reports
+   *
+   * Retrieves a paginated list of settlement reports available to the authenticated master user,
+   * with optional filters for date range and report type.
+   */
+listEmbedSettlementReports(
+    params?: PartnerListSettlementReportsParams,
+  ): Promise<PartnerListSettlementReportsResponse>
+⋮----
+/**
+   * Get Settlement Report
+   *
+   * Retrieves a settlement report and provides a secure download URL for the authenticated master user.
+   */
+getEmbedSettlementReport(
+    params: PartnerGetSettlementReportParams,
+  ): Promise<PartnerGetSettlementReportResponse>
+⋮----
+/**
+   *
+   * Partner REST API - Ramp API - Supported Options
+   *
+   */
+⋮----
+/**
+   * List Buy Crypto Assets
+   *
+   * List cryptocurrency assets available for Ramp buy transactions,
+   * including the networks, withdrawal methods, and provider-specific identifiers.
+   */
+listRampBuyCryptoAssets(): Promise<PartnerListRampBuyCryptoAssetsResponse>
+⋮----
+/**
+   * List Fiat Currencies
+   *
+   * List fiat currencies supported for funding Ramp transactions.
+   */
+listRampFiatCurrencies(): Promise<PartnerListRampFiatCurrenciesResponse>
+⋮----
+/**
+   * List Payment Methods
+   *
+   * List fiat payment methods supported for Ramp deposits,
+   * including optional mapping to provider-specific identifiers.
+   */
+listRampPaymentMethods(): Promise<PartnerListRampPaymentMethodsResponse>
+⋮----
+/**
+   * List Countries
+   *
+   * List countries and regions where Ramp is available.
+   * Depending on regulatory rules, availability may be scoped to specific states, provinces, or regions.
+   */
+listRampCountries(): Promise<PartnerListRampCountriesResponse>
+⋮----
+/**
+   *
+   * Partner REST API - Ramp API - Quotes
+   *
+   */
+⋮----
+/**
+   * Get Limits
+   *
+   * Retrieve combined min/max limits for a Ramp transaction configuration.
+   */
+getRampLimits(
+    params: PartnerGetRampLimitsParams,
+  ): Promise<PartnerGetRampLimitsResponse>
+⋮----
+/**
+   * Get Prospective Quote
+   *
+   * Retrieve a prospective quote for a Ramp transaction without reserving liquidity.
+   * Use this to preview spend/receive amounts before creating a checkout URL.
+   */
+getRampProspectiveQuote(
+    params: PartnerGetRampProspectiveQuoteParams,
+  ): Promise<PartnerGetRampProspectiveQuoteResponse>
+⋮----
+/**
+   *
+   * Partner REST API - Ramp API - Checkout
+   *
+   */
+⋮----
+/**
+   * Get Checkout URL
+   *
+   * Generate a hosted Ramp checkout URL for the provided transaction configuration.
+   * The response echoes the request parameters so the Ramp partner can confirm what was submitted.
+   */
+getRampCheckoutUrl(
+    params: PartnerGetRampCheckoutUrlParams,
+  ): Promise<PartnerGetRampCheckoutUrlResponse>
 
 ================
 File: src/WebsocketAPIClient.ts
@@ -4173,656 +5906,6 @@ export interface AffiliateGetDailyActivityParams {
 }
 
 ================
-File: src/types/request/partner.types.ts
-================
-// Partner API request types
-⋮----
-/**
- * Create User request parameters
- */
-export interface PartnerCreateUserParams {
-  email: string;
-  external_id: string;
-  tos_version_accepted: number;
-  full_name: {
-    first_name: string;
-    middle_name?: string;
-    last_name: string;
-  };
-  date_of_birth: string; // format: date (YYYY-MM-DD)
-  residence: {
-    line1: string;
-    line2?: string;
-    city: string;
-    postal_code: string;
-    province?: string;
-    country: string; // CountryCode
-  };
-  phone: string; // E.164 format
-  nationalities: string[]; // CountryCode[]
-  occupation:
-    | 'agriculture'
-    | 'business_management'
-    | 'computers_and_it'
-    | 'construction'
-    | 'education'
-    | 'finance'
-    | 'government'
-    | 'healthcare'
-    | 'hospitality'
-    | 'manufacturing'
-    | 'marketing'
-    | 'media'
-    | 'other'
-    | 'science'
-    | 'self_employed'
-    | 'student'
-    | 'transportation'
-    | 'unemployed';
-  city_of_birth?: string;
-  country_of_birth?: string; // CountryCode
-  tax_ids?: Array<{
-    id: string;
-    issuing_country: string; // CountryCode
-  }>;
-  language?: string; // ISO 639-1 language code
-}
-⋮----
-date_of_birth: string; // format: date (YYYY-MM-DD)
-⋮----
-country: string; // CountryCode
-⋮----
-phone: string; // E.164 format
-nationalities: string[]; // CountryCode[]
-⋮----
-country_of_birth?: string; // CountryCode
-⋮----
-issuing_country: string; // CountryCode
-⋮----
-language?: string; // ISO 639-1 language code
-⋮----
-/**
- * Update User request parameters
- */
-export interface PartnerUpdateUserParams {
-  user: string;
-  tos_version_accepted?: number;
-  full_name?: {
-    first_name: string;
-    middle_name?: string;
-    last_name: string;
-  };
-  date_of_birth?: string; // format: date (YYYY-MM-DD)
-  city_of_birth?: string;
-  country_of_birth?: string; // CountryCode
-  residence?: {
-    line1: string;
-    line2?: string;
-    city: string;
-    postal_code: string;
-    province?: string;
-    country: string; // CountryCode
-  };
-  phone?: string; // E.164 format
-  nationalities?: string[]; // CountryCode[]
-  tax_ids?: Array<{
-    id: string;
-    issuing_country: string; // CountryCode
-  }>;
-  occupation?:
-    | 'agriculture'
-    | 'business_management'
-    | 'computers_and_it'
-    | 'construction'
-    | 'education'
-    | 'finance'
-    | 'government'
-    | 'healthcare'
-    | 'hospitality'
-    | 'manufacturing'
-    | 'marketing'
-    | 'media'
-    | 'other'
-    | 'science'
-    | 'self_employed'
-    | 'student'
-    | 'transportation'
-    | 'unemployed';
-  language?: string; // ISO 639-1 language code
-}
-⋮----
-date_of_birth?: string; // format: date (YYYY-MM-DD)
-⋮----
-country_of_birth?: string; // CountryCode
-⋮----
-country: string; // CountryCode
-⋮----
-phone?: string; // E.164 format
-nationalities?: string[]; // CountryCode[]
-⋮----
-issuing_country: string; // CountryCode
-⋮----
-language?: string; // ISO 639-1 language code
-⋮----
-/**
- * Submit Verification request parameters
- */
-export interface PartnerSubmitVerificationParams {
-  user: string;
-  type: 'identity_document';
-  metadata: {
-    identity: {
-      full_name: {
-        first_name: string;
-        middle_name?: string;
-        last_name: string;
-      };
-      date_of_birth: string; // format: date (YYYY-MM-DD)
-    };
-    document_type:
-      | 'passport'
-      | 'drivers_license'
-      | 'id_card'
-      | 'residence_card'
-      | 'special_permanent_residence_card';
-    document_number: string;
-    issuing_country: string; // CountryCode
-    nationality?: string; // CountryCode
-  };
-  verifier: string; // Name of the verification provider
-  verified_at: string; // ISO 8601 datetime
-  verifier_response?: any;
-  external_verification_id?: string;
-  expiration_date?: string; // ISO 8601 date
-  front: any; // File binary for front side of document
-  back: any; // File binary for back side of document
-  verifier_response_file?: any; // File binary for verifier response
-}
-⋮----
-date_of_birth: string; // format: date (YYYY-MM-DD)
-⋮----
-issuing_country: string; // CountryCode
-nationality?: string; // CountryCode
-⋮----
-verifier: string; // Name of the verification provider
-verified_at: string; // ISO 8601 datetime
-⋮----
-expiration_date?: string; // ISO 8601 date
-front: any; // File binary for front side of document
-back: any; // File binary for back side of document
-verifier_response_file?: any; // File binary for verifier response
-⋮----
-/**
- * List Assets request parameters
- */
-export interface PartnerListAssetsParams {
-  'filter[user]'?: string; // IIBAN
-  'filter[assets][]'?: string[]; // AssetName[], max 100
-  'filter[platform_statuses][]'?: Array<
-    | 'enabled'
-    | 'deposit_only'
-    | 'withdrawal_only'
-    | 'funding_temporarily_disabled'
-    | 'disabled'
-  >;
-  'filter[tradable_only]'?: boolean;
-  sort?:
-    | 'trending'
-    | 'market_cap_rank'
-    | '-market_cap_rank'
-    | 'symbol'
-    | '-symbol'
-    | 'name'
-    | '-name'
-    | 'change_percent_1h'
-    | '-change_percent_1h'
-    | 'change_percent_24h'
-    | '-change_percent_24h'
-    | 'change_percent_7d'
-    | '-change_percent_7d'
-    | 'change_percent_30d'
-    | '-change_percent_30d'
-    | 'change_percent_1y'
-    | '-change_percent_1y'
-    | 'listing_date'
-    | '-listing_date';
-  'page[size]'?: number; // 1-100
-  'page[number]'?: number; // >= 1
-  quote?: string; // AssetName, default USD
-  lang?: string; // ISO language code, default en
-}
-⋮----
-'filter[user]'?: string; // IIBAN
-'filter[assets][]'?: string[]; // AssetName[], max 100
-⋮----
-'page[size]'?: number; // 1-100
-'page[number]'?: number; // >= 1
-quote?: string; // AssetName, default USD
-lang?: string; // ISO language code, default en
-⋮----
-/**
- * Get Asset request parameters
- */
-export interface PartnerGetAssetParams {
-  asset: string;
-  quote?: string; // AssetName, default USD
-  lang?: string; // ISO language code, default en
-}
-⋮----
-quote?: string; // AssetName, default USD
-lang?: string; // ISO language code, default en
-⋮----
-/**
- * List Asset Rates request parameters
- */
-export interface PartnerListAssetRatesParams {
-  asset: string;
-  quote?: string; // AssetName, default USD
-  start_time?: string; // RFC 3339 datetime
-  end_time?: string; // RFC 3339 datetime
-  interval?: string; // ISO 8601 duration (PT15M, PT60M, P1D, etc.)
-}
-⋮----
-quote?: string; // AssetName, default USD
-start_time?: string; // RFC 3339 datetime
-end_time?: string; // RFC 3339 datetime
-interval?: string; // ISO 8601 duration (PT15M, PT60M, P1D, etc.)
-⋮----
-/**
- * Request Quote request parameters
- */
-export interface PartnerRequestQuoteParams {
-  user: string; // IIBAN
-  type: 'receive' | 'spend'; // Type of quote
-  amount: {
-    asset_class?: 'currency';
-    asset: string; // AssetName
-    amount: string; // decimal128
-  };
-  quote: {
-    asset: string; // AssetName
-  };
-  fee_bps: string; // Basis points
-  spread_bps: string; // Basis points
-  quote_currency?: string; // AssetName
-}
-⋮----
-user: string; // IIBAN
-type: 'receive' | 'spend'; // Type of quote
-⋮----
-asset: string; // AssetName
-amount: string; // decimal128
-⋮----
-asset: string; // AssetName
-⋮----
-fee_bps: string; // Basis points
-spread_bps: string; // Basis points
-quote_currency?: string; // AssetName
-⋮----
-/**
- * Get Quote request parameters
- */
-export interface PartnerGetQuoteParams {
-  quote_id: string;
-  user: string; // IIBAN
-}
-⋮----
-user: string; // IIBAN
-⋮----
-/**
- * Execute Quote request parameters
- */
-export interface PartnerExecuteQuoteParams {
-  quote_id: string;
-  user: string; // IIBAN
-}
-⋮----
-user: string; // IIBAN
-⋮----
-/**
- * Get Portfolio Summary request parameters
- */
-export interface PartnerGetPortfolioSummaryParams {
-  user: string; // IIBAN
-  quote?: string; // AssetName, default USD
-  'include[current_day_pnl]'?: any; // Include the current day pnl
-}
-⋮----
-user: string; // IIBAN
-quote?: string; // AssetName, default USD
-'include[current_day_pnl]'?: any; // Include the current day pnl
-⋮----
-/**
- * Get Portfolio History request parameters
- */
-export interface PartnerGetPortfolioHistoryParams {
-  user: string; // IIBAN
-  'include[assets][]'?: string[]; // AssetName[]
-  'include[total_balance]'?: boolean;
-  'include[total_pnl]'?: boolean;
-  start_date?: string; // date format
-  end_date?: string; // date format
-  resolution?: number; // uint32, default 1
-  quote?: string; // AssetName, default USD
-  cursor?: string; // Pagination cursor
-}
-⋮----
-user: string; // IIBAN
-'include[assets][]'?: string[]; // AssetName[]
-⋮----
-start_date?: string; // date format
-end_date?: string; // date format
-resolution?: number; // uint32, default 1
-quote?: string; // AssetName, default USD
-cursor?: string; // Pagination cursor
-⋮----
-/**
- * List Portfolio Details request parameters
- */
-export interface PartnerListPortfolioDetailsParams {
-  user: string; // IIBAN
-  quote?: string; // AssetName, default USD
-}
-⋮----
-user: string; // IIBAN
-quote?: string; // AssetName, default USD
-⋮----
-/**
- * List Portfolio Transactions request parameters
- */
-export interface PartnerListPortfolioTransactionsParams {
-  user: string; // IIBAN
-  cursor?: string;
-  types?: Array<'simple_order' | 'simple_order_failed' | 'earn_reward'>;
-  page_size?: number; // uint64
-  assets?: string[]; // AssetName[], max 16 chars each
-  from_time?: string; // date-time
-  until_time?: string; // date-time
-  statuses?: Array<
-    'no_status' | 'unspecified' | 'in_progress' | 'successful' | 'failed'
-  >;
-  ids?: string[];
-  sorting?: 'descending' | 'ascending';
-  ref_ids?: any[]; // Simplified - array of reference ID filter objects
-  quote?: string; // AssetName, max 16 chars
-}
-⋮----
-user: string; // IIBAN
-⋮----
-page_size?: number; // uint64
-assets?: string[]; // AssetName[], max 16 chars each
-from_time?: string; // date-time
-until_time?: string; // date-time
-⋮----
-ref_ids?: any[]; // Simplified - array of reference ID filter objects
-quote?: string; // AssetName, max 16 chars
-⋮----
-/**
- * Get Earn Summary request parameters
- */
-export interface PartnerGetEarnSummaryParams {
-  user: string; // IIBAN
-  currency?: string; // max 16 chars
-}
-⋮----
-user: string; // IIBAN
-currency?: string; // max 16 chars
-⋮----
-/**
- * List Earn Assets request parameters
- */
-export interface PartnerListEarnAssetsParams {
-  assets?: string[]; // AssetName[], max 16 chars each
-  user?: string; // IIBAN, 14-42 chars
-  currency?: string; // max 16 chars, required if user is set
-}
-⋮----
-assets?: string[]; // AssetName[], max 16 chars each
-user?: string; // IIBAN, 14-42 chars
-currency?: string; // max 16 chars, required if user is set
-⋮----
-/**
- * Toggle Auto-Earn request parameters
- */
-export interface PartnerToggleAutoEarnParams {
-  user: string; // IIBAN
-  want_enabled: boolean;
-}
-⋮----
-user: string; // IIBAN
-⋮----
-/**
- * Withdraw Funds request parameters
- */
-export interface PartnerWithdrawFundsParams {
-  asset: string; // AssetName, 3-16 chars
-  key: string; // Withdrawal key
-  amount: string; // decimal128
-}
-⋮----
-asset: string; // AssetName, 3-16 chars
-key: string; // Withdrawal key
-amount: string; // decimal128
-⋮----
-/**
- * List Funding Transactions request parameters
- */
-export interface PartnerListFundingTransactionsParams {
-  type: 'withdrawal' | 'deposit';
-  cursor?: string;
-  page_size?: number; // uint32, 1-500, default 25
-}
-⋮----
-page_size?: number; // uint32, 1-500, default 25
-⋮----
-/**
- * List Settlement Reports request parameters
- */
-export interface PartnerListSettlementReportsParams {
-  'filter[start_date]'?: string; // RFC 3339 datetime
-  'filter[end_date]'?: string; // RFC 3339 datetime
-  'filter[report_type][]'?: Array<'trades' | 'transfers' | 'earn_rewards'>;
-  'page[size]'?: number; // uint32, 1-100, default 20
-  'page[number]'?: number; // uint32, >= 1, default 1
-}
-⋮----
-'filter[start_date]'?: string; // RFC 3339 datetime
-'filter[end_date]'?: string; // RFC 3339 datetime
-⋮----
-'page[size]'?: number; // uint32, 1-100, default 20
-'page[number]'?: number; // uint32, >= 1, default 1
-⋮----
-/**
- * Get Settlement Report request parameters
- */
-export interface PartnerGetSettlementReportParams {
-  id: string;
-}
-⋮----
-/**
- * Get Ramp Limits request parameters
- */
-export interface PartnerGetRampLimitsParams {
-  in_asset: string; // max 16 chars
-  out_asset: string; // max 16 chars
-  funding_type: string;
-  withdrawal_method: string;
-}
-⋮----
-in_asset: string; // max 16 chars
-out_asset: string; // max 16 chars
-⋮----
-/**
- * Get Ramp Prospective Quote request parameters
- */
-export interface PartnerGetRampProspectiveQuoteParams {
-  in_asset: string; // max 16 chars
-  in_amount: string; // decimal128
-  out_asset: string; // max 16 chars
-  funding_type: string;
-  withdrawal_method: string;
-}
-⋮----
-in_asset: string; // max 16 chars
-in_amount: string; // decimal128
-out_asset: string; // max 16 chars
-⋮----
-/**
- * Embed Custom Orders - Create Custom Order request parameters
- * Price-triggered custom orders. User in query, body has trigger, action, name.
- */
-export interface PartnerCreateCustomOrderParams {
-  user: string; // IIBAN, 14-42 chars
-  trigger: {
-    type: 'price';
-    base_asset: string; // <= 16 chars
-    quote_asset: string; // <= 16 chars
-    target_price: string;
-    condition: 'gte' | 'lte';
-  };
-  action: {
-    type: 'receive' | 'spend';
-    amount: {
-      asset_class?: 'currency';
-      asset: string; // <= 16 chars
-      amount: string;
-    };
-    quote: {
-      asset: string; // <= 16 chars
-      fee_bps: string; // 1-5 digits
-      spread_bps: string; // 1-5 digits
-    };
-  };
-  name: string;
-}
-⋮----
-user: string; // IIBAN, 14-42 chars
-⋮----
-base_asset: string; // <= 16 chars
-quote_asset: string; // <= 16 chars
-⋮----
-asset: string; // <= 16 chars
-⋮----
-asset: string; // <= 16 chars
-fee_bps: string; // 1-5 digits
-spread_bps: string; // 1-5 digits
-⋮----
-/**
- * Embed Custom Orders - List Custom Orders request parameters
- */
-export interface PartnerListCustomOrdersParams {
-  user: string; // IIBAN, 14-42 chars
-  statuses?: Array<'active' | 'cancelled' | 'completed'>;
-  cursor?: string;
-}
-⋮----
-user: string; // IIBAN, 14-42 chars
-⋮----
-/**
- * Embed Custom Orders - Get Custom Order request parameters
- */
-export interface PartnerGetCustomOrderParams {
-  user: string; // IIBAN, 14-42 chars
-  order_id: string;
-}
-⋮----
-user: string; // IIBAN, 14-42 chars
-⋮----
-/**
- * Embed Custom Orders - Cancel Custom Order request parameters
- */
-export interface PartnerCancelCustomOrderParams {
-  user: string; // IIBAN, 14-42 chars
-  id: string; // order id
-}
-⋮----
-user: string; // IIBAN, 14-42 chars
-id: string; // order id
-⋮----
-/**
- * Embed Quotes (RFQ) - Get Quote Limits request parameters
- */
-export interface PartnerGetQuoteLimitsParams {
-  user: string; // IIBAN, 14-42 chars
-  base_asset: string; // <= 16 chars
-  quote_asset: string; // <= 16 chars
-  type: 'receive' | 'spend';
-  quote_currency?: string; // <= 16 chars
-}
-⋮----
-user: string; // IIBAN, 14-42 chars
-base_asset: string; // <= 16 chars
-quote_asset: string; // <= 16 chars
-⋮----
-quote_currency?: string; // <= 16 chars
-⋮----
-/**
- * Embed Quotes (RFQ) - Request Prospective Quote request parameters
- */
-export interface PartnerRequestProspectiveQuoteParams {
-  user: string; // IIBAN, 14-42 chars
-  action: {
-    type: 'receive' | 'spend';
-    amount: {
-      asset_class?: 'currency';
-      asset: string; // <= 16 chars
-      amount: string;
-    };
-    quote: {
-      asset: string; // <= 16 chars
-      fee_bps: string; // 1-5 digits
-      spread_bps: string; // 1-5 digits
-    };
-  };
-  trigger?: {
-    type: 'price';
-    base_asset: string;
-    quote_asset: string;
-    target_price: string;
-    condition: 'gte' | 'lte';
-  };
-  quote_currency?: string; // <= 16 chars
-}
-⋮----
-user: string; // IIBAN, 14-42 chars
-⋮----
-asset: string; // <= 16 chars
-⋮----
-asset: string; // <= 16 chars
-fee_bps: string; // 1-5 digits
-spread_bps: string; // 1-5 digits
-⋮----
-quote_currency?: string; // <= 16 chars
-⋮----
-/**
- * Get Ramp Checkout URL request parameters
- */
-export interface PartnerGetRampCheckoutUrlParams {
-  in_asset: string; // max 16 chars
-  in_amount: string; // decimal128
-  out_asset: string; // max 16 chars
-  funding_type: string;
-  withdrawal_method: string;
-  country?: string; // max 2 chars, ISO 3166-1 alpha-2
-  redirect_url?: string; // URI
-  network?: string;
-  external_user_id?: string; // max 36 chars
-  external_transaction_id?: string; // max 36 chars
-  external_metadata?: string; // max 1000 chars
-}
-⋮----
-in_asset: string; // max 16 chars
-in_amount: string; // decimal128
-out_asset: string; // max 16 chars
-⋮----
-country?: string; // max 2 chars, ISO 3166-1 alpha-2
-redirect_url?: string; // URI
-⋮----
-external_user_id?: string; // max 36 chars
-external_transaction_id?: string; // max 36 chars
-external_metadata?: string; // max 1000 chars
-
-================
 File: src/types/request/wsapi.types.ts
 ================
 /**
@@ -5110,619 +6193,6 @@ export interface AffiliateGetDailyActivityResponse {
 }
 
 ================
-File: src/types/response/partner.types.ts
-================
-// Partner API response types
-⋮----
-/**
- * Create User response
- */
-export interface PartnerCreateUserResponse {
-  result: {
-    user: {
-      iiban: string; // Internet International Bank Account Number (IIBAN), 14-42 characters
-    };
-  };
-}
-⋮----
-iiban: string; // Internet International Bank Account Number (IIBAN), 14-42 characters
-⋮----
-/**
- * Get User response
- */
-export interface PartnerGetUserResponse {
-  result?: {
-    user: string; // Kraken-assigned account id, 14-42 characters
-    external_id?: string; // Optional external ID for the user set by the partner
-    user_type: 'individual' | 'corporate'; // Type of the user
-    status: {
-      state: string; // e.g., "ok"
-      required_actions?: any[]; // Simplified - array of required action objects
-    };
-    created_at: string; // ISO 8601 datetime
-  };
-}
-⋮----
-user: string; // Kraken-assigned account id, 14-42 characters
-external_id?: string; // Optional external ID for the user set by the partner
-user_type: 'individual' | 'corporate'; // Type of the user
-⋮----
-state: string; // e.g., "ok"
-required_actions?: any[]; // Simplified - array of required action objects
-⋮----
-created_at: string; // ISO 8601 datetime
-⋮----
-/**
- * Update User response
- */
-export interface PartnerUpdateUserResponse {
-  result?: 'success';
-}
-⋮----
-/**
- * Submit Verification response
- */
-export interface PartnerSubmitVerificationResponse {
-  result?: {
-    verification_id: string;
-  };
-}
-⋮----
-/**
- * List Assets response
- */
-export interface PartnerListAssetsResponse {
-  result: {
-    assets: any[]; // Simplified - array of asset objects
-    links: any; // Pagination links
-    meta: {
-      total_items?: number;
-      total_pages?: number;
-      page_size?: number;
-      page_number?: number;
-    };
-  };
-}
-⋮----
-assets: any[]; // Simplified - array of asset objects
-links: any; // Pagination links
-⋮----
-/**
- * Get Asset response
- */
-export interface PartnerGetAssetResponse {
-  result: any; // Simplified - asset details object
-}
-⋮----
-result: any; // Simplified - asset details object
-⋮----
-/**
- * List Asset Rates response
- */
-export interface PartnerListAssetRatesResponse {
-  result: {
-    rates: Array<{
-      timestamp: string; // RFC 3339 datetime
-      price: string; // decimal128
-    }>;
-    meta: any; // Simplified - metadata object
-  };
-}
-⋮----
-timestamp: string; // RFC 3339 datetime
-price: string; // decimal128
-⋮----
-meta: any; // Simplified - metadata object
-⋮----
-/**
- * Request Quote response
- */
-export interface PartnerRequestQuoteResponse {
-  result: {
-    quote_id: string;
-    type: 'receive' | 'spend';
-    status: any; // Simplified - status object
-    expires: string; // ISO 8601 datetime
-    spend: any; // Simplified - spend details object
-    quoted_spend?: any; // Simplified - optional quoted spend object
-    receive: any; // Simplified - receive details object
-    quoted_receive?: any; // Simplified - optional quoted receive object
-    unit_price: any; // Simplified - unit price object
-    quoted_unit_price?: any; // Simplified - optional quoted unit price object
-  };
-}
-⋮----
-status: any; // Simplified - status object
-expires: string; // ISO 8601 datetime
-spend: any; // Simplified - spend details object
-quoted_spend?: any; // Simplified - optional quoted spend object
-receive: any; // Simplified - receive details object
-quoted_receive?: any; // Simplified - optional quoted receive object
-unit_price: any; // Simplified - unit price object
-quoted_unit_price?: any; // Simplified - optional quoted unit price object
-⋮----
-/**
- * Get Quote response
- */
-export interface PartnerGetQuoteResponse {
-  result?: {
-    quote_id: string;
-    transaction_id?: string;
-    type: 'receive' | 'spend';
-    status: any; // Simplified - status object
-    expires: string; // ISO 8601 datetime
-    spend: any; // Simplified - spend details object
-    quoted_spend?: any; // Simplified - optional quoted spend object
-    receive: any; // Simplified - receive details object
-    quoted_receive?: any; // Simplified - optional quoted receive object
-    unit_price: any; // Simplified - unit price object
-    quoted_unit_price?: any; // Simplified - optional quoted unit price object
-  };
-}
-⋮----
-status: any; // Simplified - status object
-expires: string; // ISO 8601 datetime
-spend: any; // Simplified - spend details object
-quoted_spend?: any; // Simplified - optional quoted spend object
-receive: any; // Simplified - receive details object
-quoted_receive?: any; // Simplified - optional quoted receive object
-unit_price: any; // Simplified - unit price object
-quoted_unit_price?: any; // Simplified - optional quoted unit price object
-⋮----
-/**
- * Execute Quote response
- */
-export interface PartnerExecuteQuoteResponse {
-  result?: {
-    quote_id: string;
-    status: any; // Simplified - status object
-    transaction_id?: string;
-  };
-}
-⋮----
-status: any; // Simplified - status object
-⋮----
-/**
- * Get Portfolio Summary response
- */
-export interface PartnerGetPortfolioSummaryResponse {
-  result: {
-    timestamp: string; // ISO 8601 datetime
-    currency: string;
-    portfolio_value: string; // decimal128
-    withheld_value: string; // decimal128
-    open_orders: string; // decimal128
-    available_balance: string; // decimal128
-    lots_upnl?: string; // decimal128
-    cost_basis?: string; // decimal128
-    current_day_pnl?: {
-      since: string; // ISO 8601 datetime
-      pnl: string; // decimal128
-    };
-  };
-}
-⋮----
-timestamp: string; // ISO 8601 datetime
-⋮----
-portfolio_value: string; // decimal128
-withheld_value: string; // decimal128
-open_orders: string; // decimal128
-available_balance: string; // decimal128
-lots_upnl?: string; // decimal128
-cost_basis?: string; // decimal128
-⋮----
-since: string; // ISO 8601 datetime
-pnl: string; // decimal128
-⋮----
-/**
- * Get Portfolio History response
- */
-export interface PartnerGetPortfolioHistoryResponse {
-  result: {
-    start_date: string; // RFC3339 date
-    end_date: string; // RFC3339 date
-    next_cursor?: string;
-    currency?: string; // AssetName
-    total_pnl?: string; // decimal128
-    total_pnl_pct?: string; // decimal128
-    history: any[]; // Simplified - array of historical data points
-  };
-}
-⋮----
-start_date: string; // RFC3339 date
-end_date: string; // RFC3339 date
-⋮----
-currency?: string; // AssetName
-total_pnl?: string; // decimal128
-total_pnl_pct?: string; // decimal128
-history: any[]; // Simplified - array of historical data points
-⋮----
-/**
- * List Portfolio Details response
- */
-export interface PartnerListPortfolioDetailsResponse {
-  result?: {
-    timestamp: string; // ISO 8601 datetime
-    currency: string;
-    assets: any[]; // Simplified - array of asset detail objects
-  };
-}
-⋮----
-timestamp: string; // ISO 8601 datetime
-⋮----
-assets: any[]; // Simplified - array of asset detail objects
-⋮----
-/**
- * List Portfolio Transactions response
- */
-export interface PartnerListPortfolioTransactionsResponse {
-  result?: {
-    transactions: any[]; // Simplified - array of transaction objects
-    stats?: {
-      transactions_seen?: number;
-    };
-    next_cursor?: string;
-  };
-}
-⋮----
-transactions: any[]; // Simplified - array of transaction objects
-⋮----
-/**
- * Get Earn Summary response
- */
-export interface PartnerGetEarnSummaryResponse {
-  result: {
-    auto_earn_eligible: boolean;
-    auto_earn_enabled: boolean;
-    auto_earn_last_changed?: string; // ISO 8601 datetime
-    payout_period: string; // ISO 8601 duration
-    total_allocated_converted: string; // decimal128
-    total_rewarded_converted_true_rates: string; // decimal128
-    total_rewarded_converted_current_rate: string; // decimal128
-    num_earning_assets: number; // uint32
-    upcoming_rewards: any[]; // Simplified - array of upcoming reward objects
-  };
-}
-⋮----
-auto_earn_last_changed?: string; // ISO 8601 datetime
-payout_period: string; // ISO 8601 duration
-total_allocated_converted: string; // decimal128
-total_rewarded_converted_true_rates: string; // decimal128
-total_rewarded_converted_current_rate: string; // decimal128
-num_earning_assets: number; // uint32
-upcoming_rewards: any[]; // Simplified - array of upcoming reward objects
-⋮----
-/**
- * List Earn Assets response
- */
-export interface PartnerListEarnAssetsResponse {
-  result: {
-    assets: Record<string, any>; // Simplified - object with asset names as keys
-  };
-}
-⋮----
-assets: Record<string, any>; // Simplified - object with asset names as keys
-⋮----
-/**
- * Toggle Auto-Earn response
- */
-export interface PartnerToggleAutoEarnResponse {
-  result?: any; // Empty/null on success
-}
-⋮----
-result?: any; // Empty/null on success
-⋮----
-/**
- * Withdraw Funds response
- */
-export interface PartnerWithdrawFundsResponse {
-  result?: {
-    reference_id: string;
-  };
-}
-⋮----
-/**
- * List Funding Transactions response
- */
-export interface PartnerListFundingTransactionsResponse {
-  result: {
-    transactions: Array<{
-      type: 'withdrawal' | 'deposit';
-      date: string; // ISO 8601 datetime
-      asset: string;
-      amount: string; // decimal128
-      status:
-        | 'initial'
-        | 'pending'
-        | 'settled'
-        | 'success'
-        | 'partial'
-        | 'failure';
-      ref_id: string;
-    }>;
-    next_cursor?: string;
-  };
-}
-⋮----
-date: string; // ISO 8601 datetime
-⋮----
-amount: string; // decimal128
-⋮----
-/**
- * List Settlement Reports response
- */
-export interface PartnerListSettlementReportsResponse {
-  result?: {
-    reports: Array<{
-      id: string;
-      date: string; // RFC3339 date
-      type: 'trades' | 'transfers' | 'earn_rewards';
-      size: number; // int64, bytes
-      name: string;
-    }>;
-    links: {
-      self?: string;
-      first?: string;
-      last?: string;
-      prev?: string;
-      next?: string;
-    };
-    meta: {
-      total_items?: number;
-      total_pages?: number;
-      page_size?: number;
-      page_number?: number;
-    };
-  };
-}
-⋮----
-date: string; // RFC3339 date
-⋮----
-size: number; // int64, bytes
-⋮----
-/**
- * Get Settlement Report response
- */
-export interface PartnerGetSettlementReportResponse {
-  result?: {
-    id: string;
-    date: string; // RFC3339 date
-    type: 'trades' | 'transfers' | 'earn_rewards';
-    size: number; // int64, bytes
-    name: string;
-    download_url: string;
-    expires_at: string; // ISO 8601 datetime
-  };
-}
-⋮----
-date: string; // RFC3339 date
-⋮----
-size: number; // int64, bytes
-⋮----
-expires_at: string; // ISO 8601 datetime
-⋮----
-/**
- * List Ramp Buy Crypto Assets response
- */
-export interface PartnerListRampBuyCryptoAssetsResponse {
-  result: {
-    assets: any[]; // Simplified - array of crypto asset objects
-  };
-}
-⋮----
-assets: any[]; // Simplified - array of crypto asset objects
-⋮----
-/**
- * List Ramp Fiat Currencies response
- */
-export interface PartnerListRampFiatCurrenciesResponse {
-  result: {
-    currencies: Array<{
-      asset: string; // AssetName, 3-16 chars
-      asset_class?: 'currency';
-    }>;
-  };
-}
-⋮----
-asset: string; // AssetName, 3-16 chars
-⋮----
-/**
- * List Ramp Payment Methods response
- */
-export interface PartnerListRampPaymentMethodsResponse {
-  result: {
-    methods: Array<{
-      funding_type: string;
-      external_id?: string;
-    }>;
-  };
-}
-⋮----
-/**
- * List Ramp Countries response
- */
-export interface PartnerListRampCountriesResponse {
-  result: {
-    countries: any[]; // Simplified - array of country objects
-  };
-}
-⋮----
-countries: any[]; // Simplified - array of country objects
-⋮----
-/**
- * Get Ramp Limits response
- */
-export interface PartnerGetRampLimitsResponse {
-  result: {
-    limits: any; // Simplified - complex nested limits object
-  };
-}
-⋮----
-limits: any; // Simplified - complex nested limits object
-⋮----
-/**
- * Get Ramp Prospective Quote response
- */
-export interface PartnerGetRampProspectiveQuoteResponse {
-  result: {
-    spend: any; // Simplified - asset breakdown object
-    receive: any; // Simplified - asset breakdown object
-    unit_price: any; // Simplified - unit price object
-  };
-}
-⋮----
-spend: any; // Simplified - asset breakdown object
-receive: any; // Simplified - asset breakdown object
-unit_price: any; // Simplified - unit price object
-⋮----
-/**
- * Get Ramp Checkout URL response
- */
-export interface PartnerGetRampCheckoutUrlResponse {
-  result: {
-    checkout_url: string; // URI
-    request_data: any; // Simplified - original request payload object
-  };
-}
-⋮----
-checkout_url: string; // URI
-request_data: any; // Simplified - original request payload object
-⋮----
-/** Shared price trigger for custom orders (Embed) */
-export interface PartnerCustomOrderPriceTrigger {
-  type: 'price';
-  base_asset: string;
-  quote_asset: string;
-  target_price: string;
-  condition: 'gte' | 'lte';
-}
-⋮----
-/** Shared action object for custom orders (Embed) */
-export interface PartnerCustomOrderAction {
-  type: 'receive' | 'spend';
-  amount: {
-    asset_class?: 'currency';
-    asset: string;
-    amount: string;
-  };
-  quote: {
-    asset: string;
-    fee_bps: string;
-    spread_bps: string;
-  };
-}
-⋮----
-/** Single custom order in responses */
-export interface PartnerCustomOrder {
-  id: string;
-  name: string;
-  action: PartnerCustomOrderAction;
-  trigger: PartnerCustomOrderPriceTrigger;
-  created_at: string; // date-time
-  updated_at: string; // date-time
-  status:
-    | { status: 'active' }
-    | { status: 'completed' }
-    | { status: 'cancelled' }
-    | { status: 'paused' };
-}
-⋮----
-created_at: string; // date-time
-updated_at: string; // date-time
-⋮----
-/**
- * Create Custom Order response
- */
-export interface PartnerCreateCustomOrderResponse {
-  result?: {
-    order: PartnerCustomOrder;
-  };
-}
-⋮----
-/**
- * List Custom Orders response
- */
-export interface PartnerListCustomOrdersResponse {
-  result?: {
-    orders: PartnerCustomOrder[];
-    next_cursor?: string;
-  };
-}
-⋮----
-/**
- * Get Custom Order response
- */
-export interface PartnerGetCustomOrderResponse {
-  result?: {
-    order: PartnerCustomOrder;
-  };
-}
-⋮----
-/**
- * Cancel Custom Order response
- */
-export interface PartnerCancelCustomOrderResponse {
-  result?: {
-    order: PartnerCustomOrder;
-  };
-}
-⋮----
-/** Asset amount object used in quote limits/limits response */
-export interface PartnerQuoteLimitAmount {
-  asset: string;
-  amount: string;
-}
-⋮----
-/**
- * Get Quote Limits response (RFQ)
- */
-export interface PartnerGetQuoteLimitsResponse {
-  result?: {
-    asset: string;
-    minimum: string;
-    maximum: string;
-    precision: number;
-    minimum_tradable_amount?: string | null;
-    minimum_in_display?: PartnerQuoteLimitAmount | null;
-    maximum_in_display?: PartnerQuoteLimitAmount | null;
-    minimum_tradable_amount_in_display?: PartnerQuoteLimitAmount | null;
-  };
-}
-⋮----
-/** Spend/receive breakdown in prospective quote */
-export interface PartnerProspectiveQuoteBreakdown {
-  asset: string;
-  asset_class?: 'currency' | null;
-  total: string;
-  fee: string;
-  subtotal: string;
-}
-⋮----
-/** Unit price in prospective quote */
-export interface PartnerProspectiveQuoteUnitPrice {
-  asset: string;
-  asset_class?: 'currency' | null;
-  unit_price: string;
-  denomination_asset: string;
-  denomination_asset_class?: 'currency' | null;
-}
-⋮----
-/**
- * Request Prospective Quote response (RFQ)
- */
-export interface PartnerRequestProspectiveQuoteResponse {
-  result?: {
-    type: 'receive' | 'spend';
-    spend: PartnerProspectiveQuoteBreakdown;
-    receive: PartnerProspectiveQuoteBreakdown;
-    unit_price: PartnerProspectiveQuoteUnitPrice;
-    quoted_spend?: PartnerProspectiveQuoteBreakdown | null;
-    quoted_receive?: PartnerProspectiveQuoteBreakdown | null;
-    quoted_unit_price?: PartnerProspectiveQuoteUnitPrice | null;
-  };
-}
-
-================
 File: src/types/websockets/ws-events.ts
 ================
 export interface WsDataEvent<TData = any, TWSKey = string> {
@@ -5873,476 +6343,6 @@ getPayoutHistory(
 getDailyActivity(
     params?: AffiliateGetDailyActivityParams,
   ): Promise<AffiliateGetDailyActivityResponse>
-
-================
-File: src/PartnerClient.ts
-================
-import { BaseRestClient } from './lib/BaseRestClient.js';
-import { REST_CLIENT_TYPE_ENUM, RestClientType } from './lib/requestUtils.js';
-import {
-  PartnerCancelCustomOrderParams,
-  PartnerCreateCustomOrderParams,
-  PartnerCreateUserParams,
-  PartnerExecuteQuoteParams,
-  PartnerGetAssetParams,
-  PartnerGetCustomOrderParams,
-  PartnerGetEarnSummaryParams,
-  PartnerGetPortfolioHistoryParams,
-  PartnerGetPortfolioSummaryParams,
-  PartnerGetQuoteLimitsParams,
-  PartnerGetQuoteParams,
-  PartnerGetRampCheckoutUrlParams,
-  PartnerGetRampLimitsParams,
-  PartnerGetRampProspectiveQuoteParams,
-  PartnerGetSettlementReportParams,
-  PartnerListAssetRatesParams,
-  PartnerListAssetsParams,
-  PartnerListCustomOrdersParams,
-  PartnerListEarnAssetsParams,
-  PartnerListFundingTransactionsParams,
-  PartnerListPortfolioDetailsParams,
-  PartnerListPortfolioTransactionsParams,
-  PartnerListSettlementReportsParams,
-  PartnerRequestProspectiveQuoteParams,
-  PartnerRequestQuoteParams,
-  PartnerSubmitVerificationParams,
-  PartnerToggleAutoEarnParams,
-  PartnerUpdateUserParams,
-  PartnerWithdrawFundsParams,
-} from './types/request/partner.types.js';
-import {
-  PartnerCancelCustomOrderResponse,
-  PartnerCreateCustomOrderResponse,
-  PartnerCreateUserResponse,
-  PartnerExecuteQuoteResponse,
-  PartnerGetAssetResponse,
-  PartnerGetCustomOrderResponse,
-  PartnerGetEarnSummaryResponse,
-  PartnerGetPortfolioHistoryResponse,
-  PartnerGetPortfolioSummaryResponse,
-  PartnerGetQuoteLimitsResponse,
-  PartnerGetQuoteResponse,
-  PartnerGetRampCheckoutUrlResponse,
-  PartnerGetRampLimitsResponse,
-  PartnerGetRampProspectiveQuoteResponse,
-  PartnerGetSettlementReportResponse,
-  PartnerGetUserResponse,
-  PartnerListAssetRatesResponse,
-  PartnerListAssetsResponse,
-  PartnerListCustomOrdersResponse,
-  PartnerListEarnAssetsResponse,
-  PartnerListFundingTransactionsResponse,
-  PartnerListPortfolioDetailsResponse,
-  PartnerListPortfolioTransactionsResponse,
-  PartnerListRampBuyCryptoAssetsResponse,
-  PartnerListRampCountriesResponse,
-  PartnerListRampFiatCurrenciesResponse,
-  PartnerListRampPaymentMethodsResponse,
-  PartnerListSettlementReportsResponse,
-  PartnerRequestProspectiveQuoteResponse,
-  PartnerRequestQuoteResponse,
-  PartnerSubmitVerificationResponse,
-  PartnerToggleAutoEarnResponse,
-  PartnerUpdateUserResponse,
-  PartnerWithdrawFundsResponse,
-} from './types/response/partner.types.js';
-⋮----
-/**
- * The PartnerClient provides integration to the Kraken Partner API.
- *
- * Docs:
- * - https://docs.kraken.com/api/docs/embed-api
- * - https://docs.kraken.com/api/docs/ramp-api
- */
-export class PartnerClient extends BaseRestClient
-⋮----
-getClientType(): RestClientType
-⋮----
-/**
-   *
-   * Partner REST API - Embed API - Users
-   *
-   */
-⋮----
-/**
-   * Create User
-   *
-   * Create a new user in the Kraken system.
-   */
-createEmbedUser(
-    params: PartnerCreateUserParams,
-  ): Promise<PartnerCreateUserResponse>
-⋮----
-/**
-   * Get User
-   *
-   * Get a previously created user.
-   */
-getEmbedUser(params: { user: string }): Promise<PartnerGetUserResponse>
-⋮----
-/**
-   * Update User
-   *
-   * Update an existing user's profile.
-   */
-updateEmbedUser(
-    params: PartnerUpdateUserParams,
-  ): Promise<PartnerUpdateUserResponse>
-⋮----
-/**
-   *
-   * Partner REST API - Embed API - Verifications
-   *
-   */
-⋮----
-/**
-   * Submit Verification
-   *
-   * Submit a verification for a user with documents and details.
-   * A verification is defined as a check that has been performed on a user to verify information provided by the user.
-   * Note: This endpoint uses multipart/form-data for file uploads.
-   */
-submitEmbedVerification(
-    params: PartnerSubmitVerificationParams,
-  ): Promise<PartnerSubmitVerificationResponse>
-⋮----
-/**
-   *
-   * Partner REST API - Embed API - Assets
-   *
-   */
-⋮----
-/**
-   * List Assets
-   *
-   * List all assets available on the platform.
-   * This endpoint returns a list of all assets available on the platform.
-   */
-listEmbedAssets(
-    params?: PartnerListAssetsParams,
-  ): Promise<PartnerListAssetsResponse>
-⋮----
-/**
-   * Get Asset
-   *
-   * Get information about a specific asset.
-   */
-getEmbedAsset(
-    params: PartnerGetAssetParams,
-  ): Promise<PartnerGetAssetResponse>
-⋮----
-/**
-   * List Asset Rates
-   *
-   * Returns historical rates for a given asset.
-   * This endpoint returns historical rates for a given asset with timestamp and median price for each period.
-   */
-listEmbedAssetRates(
-    params: PartnerListAssetRatesParams,
-  ): Promise<PartnerListAssetRatesResponse>
-⋮----
-/**
-   *
-   * Partner REST API - Embed API - Quotes
-   *
-   */
-⋮----
-/**
-   * Request Quote
-   *
-   * Request a price quote for an asset, that may be used to execute a trade later on.
-   */
-requestEmbedQuote(
-    params: PartnerRequestQuoteParams,
-  ): Promise<PartnerRequestQuoteResponse>
-⋮----
-/**
-   * Get Quote
-   *
-   * Gets the status of a quote that was previously requested.
-   */
-getEmbedQuote(
-    params: PartnerGetQuoteParams,
-  ): Promise<PartnerGetQuoteResponse>
-⋮----
-/**
-   * Execute Quote
-   *
-   * Executes a quote that was previously requested.
-   */
-executeEmbedQuote(
-    params: PartnerExecuteQuoteParams,
-  ): Promise<PartnerExecuteQuoteResponse>
-⋮----
-/**
-   * Get Quote Limits (RFQ)
-   *
-   * Request minimum, maximum and precision for trade using a given asset pair.
-   */
-getEmbedQuoteLimits(
-    params: PartnerGetQuoteLimitsParams,
-  ): Promise<PartnerGetQuoteLimitsResponse>
-⋮----
-/**
-   * Request Prospective Quote (RFQ)
-   *
-   * Request a prospective quote for an asset pair, to receive an indicative price and fee.
-   */
-requestEmbedProspectiveQuote(
-    params: PartnerRequestProspectiveQuoteParams,
-  ): Promise<PartnerRequestProspectiveQuoteResponse>
-⋮----
-/**
-   *
-   * Partner REST API - Embed API - Custom Orders
-   *
-   */
-⋮----
-/**
-   * Create Custom Order
-   *
-   * Submit a custom order with a specified trigger condition (e.g. price-triggered).
-   */
-createEmbedCustomOrder(
-    params: PartnerCreateCustomOrderParams,
-  ): Promise<PartnerCreateCustomOrderResponse>
-⋮----
-/**
-   * List Custom Orders
-   *
-   * Get a list of custom orders that were previously submitted.
-   */
-listEmbedCustomOrders(
-    params: PartnerListCustomOrdersParams,
-  ): Promise<PartnerListCustomOrdersResponse>
-⋮----
-/**
-   * Get Custom Order
-   *
-   * Get a single custom order by ID.
-   */
-getEmbedCustomOrder(
-    params: PartnerGetCustomOrderParams,
-  ): Promise<PartnerGetCustomOrderResponse>
-⋮----
-/**
-   * Cancel Custom Order
-   *
-   * Cancels a custom order that was previously submitted but not yet completed.
-   */
-cancelEmbedCustomOrder(
-    params: PartnerCancelCustomOrderParams,
-  ): Promise<PartnerCancelCustomOrderResponse>
-⋮----
-/**
-   *
-   * Partner REST API - Embed API - Portfolios
-   *
-   */
-⋮----
-/**
-   * Get Portfolio Summary
-   *
-   * Get the portfolio summary for a user.
-   */
-getEmbedPortfolioSummary(
-    params: PartnerGetPortfolioSummaryParams,
-  ): Promise<PartnerGetPortfolioSummaryResponse>
-⋮----
-/**
-   * Get Portfolio History
-   *
-   * Gets a portfolio's historical balances and valuations over time.
-   * Note: Balance for the last day shows up at UTC + 5h due to processing times.
-   */
-getEmbedPortfolioHistory(
-    params: PartnerGetPortfolioHistoryParams,
-  ): Promise<PartnerGetPortfolioHistoryResponse>
-⋮----
-/**
-   * List Portfolio Details
-   *
-   * Lists owned assets in a user's portfolio.
-   */
-listEmbedPortfolioDetails(
-    params: PartnerListPortfolioDetailsParams,
-  ): Promise<PartnerListPortfolioDetailsResponse>
-⋮----
-/**
-   * List Portfolio Transactions
-   *
-   * Lists the user's trades and transactions.
-   */
-listEmbedPortfolioTransactions(
-    params: PartnerListPortfolioTransactionsParams,
-  ): Promise<PartnerListPortfolioTransactionsResponse>
-⋮----
-/**
-   *
-   * Partner REST API - Embed API - Earn
-   *
-   */
-⋮----
-/**
-   * Get Earn Summary
-   *
-   * Get Earn summary of a user.
-   * Response holds total amounts (all-time). For per-asset granularity, use listEarnAssets().
-   */
-getEmbedEarnSummary(
-    params: PartnerGetEarnSummaryParams,
-  ): Promise<PartnerGetEarnSummaryResponse>
-⋮----
-/**
-   * List Earn Assets
-   *
-   * List Earn Assets.
-   * The user can optionally be passed in the request, which shows active asset allocations of the user in the response.
-   */
-listEmbedEarnAssets(
-    params?: PartnerListEarnAssetsParams,
-  ): Promise<PartnerListEarnAssetsResponse>
-⋮----
-/**
-   * Toggle Auto-Earn
-   *
-   * Toggle Auto-Earn of a user.
-   * Toggling Auto-Earn is an async operation. The response is empty on success.
-   * To fetch the user's current Auto-Earn status, use getEarnSummary().
-   */
-toggleEmbedAutoEarn(
-    params: PartnerToggleAutoEarnParams,
-  ): Promise<PartnerToggleAutoEarnResponse>
-⋮----
-/**
-   *
-   * Partner REST API - Embed API - Transfers
-   *
-   */
-⋮----
-/**
-   * Withdraw Funds
-   *
-   * Withdraw funds.
-   * Note: Currently, this is a master-only operation. No User parameter exists.
-   */
-withdrawEmbedFunds(
-    params: PartnerWithdrawFundsParams,
-  ): Promise<PartnerWithdrawFundsResponse>
-⋮----
-/**
-   * List Funding Transactions
-   *
-   * List Funding transactions.
-   * Funding transactions can be of type withdrawal or deposit.
-   * Note: Currently, this is a master-only operation. No User parameter exists.
-   */
-listEmbedFundingTransactions(
-    params: PartnerListFundingTransactionsParams,
-  ): Promise<PartnerListFundingTransactionsResponse>
-⋮----
-/**
-   *
-   * Partner REST API - Embed API - Reports
-   *
-   */
-⋮----
-/**
-   * List Settlement Reports
-   *
-   * Retrieves a paginated list of settlement reports available to the authenticated master user,
-   * with optional filters for date range and report type.
-   */
-listEmbedSettlementReports(
-    params?: PartnerListSettlementReportsParams,
-  ): Promise<PartnerListSettlementReportsResponse>
-⋮----
-/**
-   * Get Settlement Report
-   *
-   * Retrieves a settlement report and provides a secure download URL for the authenticated master user.
-   */
-getEmbedSettlementReport(
-    params: PartnerGetSettlementReportParams,
-  ): Promise<PartnerGetSettlementReportResponse>
-⋮----
-/**
-   *
-   * Partner REST API - Ramp API - Supported Options
-   *
-   */
-⋮----
-/**
-   * List Buy Crypto Assets
-   *
-   * List cryptocurrency assets available for Ramp buy transactions,
-   * including the networks, withdrawal methods, and provider-specific identifiers.
-   */
-listRampBuyCryptoAssets(): Promise<PartnerListRampBuyCryptoAssetsResponse>
-⋮----
-/**
-   * List Fiat Currencies
-   *
-   * List fiat currencies supported for funding Ramp transactions.
-   */
-listRampFiatCurrencies(): Promise<PartnerListRampFiatCurrenciesResponse>
-⋮----
-/**
-   * List Payment Methods
-   *
-   * List fiat payment methods supported for Ramp deposits,
-   * including optional mapping to provider-specific identifiers.
-   */
-listRampPaymentMethods(): Promise<PartnerListRampPaymentMethodsResponse>
-⋮----
-/**
-   * List Countries
-   *
-   * List countries and regions where Ramp is available.
-   * Depending on regulatory rules, availability may be scoped to specific states, provinces, or regions.
-   */
-listRampCountries(): Promise<PartnerListRampCountriesResponse>
-⋮----
-/**
-   *
-   * Partner REST API - Ramp API - Quotes
-   *
-   */
-⋮----
-/**
-   * Get Limits
-   *
-   * Retrieve combined min/max limits for a Ramp transaction configuration.
-   */
-getRampLimits(
-    params: PartnerGetRampLimitsParams,
-  ): Promise<PartnerGetRampLimitsResponse>
-⋮----
-/**
-   * Get Prospective Quote
-   *
-   * Retrieve a prospective quote for a Ramp transaction without reserving liquidity.
-   * Use this to preview spend/receive amounts before creating a checkout URL.
-   */
-getRampProspectiveQuote(
-    params: PartnerGetRampProspectiveQuoteParams,
-  ): Promise<PartnerGetRampProspectiveQuoteResponse>
-⋮----
-/**
-   *
-   * Partner REST API - Ramp API - Checkout
-   *
-   */
-⋮----
-/**
-   * Get Checkout URL
-   *
-   * Generate a hosted Ramp checkout URL for the provided transaction configuration.
-   * The response echoes the request parameters so the Ramp partner can confirm what was submitted.
-   */
-getRampCheckoutUrl(
-    params: PartnerGetRampCheckoutUrlParams,
-  ): Promise<PartnerGetRampCheckoutUrlResponse>
 
 ================
 File: webpack/webpack.config.cjs
@@ -6536,6 +6536,187 @@ async function getAccountLogFiltered()
 ⋮----
 // initiateWalletTransfer();
 // transferFuturesToSpot();
+
+================
+File: src/lib/websocket/WsStore.ts
+================
+import WebSocket from 'isomorphic-ws';
+⋮----
+import { DefaultLogger } from './logger.js';
+import {
+  DeferredPromise,
+  WSConnectedResult,
+  WsConnectionStateEnum,
+  WsStoredState,
+} from './WsStore.types.js';
+⋮----
+/**
+ * Simple comparison of two objects, recursive for nested objects. Adoped from OKX SDK.
+ */
+export function isDeepObjectMatch(object1: any, object2: any): boolean
+⋮----
+// console.log('not same key count', { keys1, keys2 });
+// not the same amount of keys or keys don't match
+⋮----
+// console.log('not same key names: ', { keys1, keys2 });
+⋮----
+type DeferredPromiseRef =
+  (typeof DEFERRED_PROMISE_REF)[keyof typeof DEFERRED_PROMISE_REF];
+⋮----
+export class WsStore<
+WsKey extends string,
+⋮----
+constructor(logger: DefaultLogger)
+⋮----
+/** Get WS stored state for key, optionally create if missing */
+get(
+    key: WsKey,
+    createIfMissing?: true,
+  ): WsStoredState<TWSTopicSubscribeEventArgs>;
+⋮----
+get(
+    key: WsKey,
+    createIfMissing?: false,
+  ): WsStoredState<TWSTopicSubscribeEventArgs> | undefined;
+⋮----
+get(
+    key: WsKey,
+    createIfMissing?: boolean,
+  ): WsStoredState<TWSTopicSubscribeEventArgs> | undefined
+⋮----
+getKeys(): WsKey[]
+⋮----
+create(key: WsKey): WsStoredState<TWSTopicSubscribeEventArgs> | undefined
+⋮----
+delete(key: WsKey): void
+⋮----
+// TODO: should we allow this at all? Perhaps block this from happening...
+⋮----
+/* connection websocket */
+⋮----
+hasExistingActiveConnection(key: WsKey): boolean
+⋮----
+getWs(key: WsKey): WebSocket | undefined
+⋮----
+setWs(key: WsKey, wsConnection: WebSocket): WebSocket
+⋮----
+/**
+   * deferred promises
+   */
+⋮----
+getDeferredPromise<TSuccessResult = any>(
+    wsKey: WsKey,
+    promiseRef: string | DeferredPromiseRef,
+  ): DeferredPromise<TSuccessResult> | undefined
+⋮----
+createDeferredPromise<TSuccessResult = any>(
+    wsKey: WsKey,
+    promiseRef: string | DeferredPromiseRef,
+    throwIfExists: boolean,
+  ): DeferredPromise<TSuccessResult>
+⋮----
+// console.log('existing promise');
+⋮----
+// console.log('create promise');
+⋮----
+// TODO: Once stable, use Promise.withResolvers in future
+⋮----
+resolveDeferredPromise(
+    wsKey: WsKey,
+    promiseRef: string | DeferredPromiseRef,
+    value: unknown,
+    removeAfter: boolean,
+  ): void
+⋮----
+rejectDeferredPromise(
+    wsKey: WsKey,
+    promiseRef: string | DeferredPromiseRef,
+    value: unknown,
+    removeAfter: boolean,
+  ): void
+⋮----
+removeDeferredPromise(
+    wsKey: WsKey,
+    promiseRef: string | DeferredPromiseRef,
+  ): void
+⋮----
+// Just in case it's pending
+⋮----
+rejectAllDeferredPromises(wsKey: WsKey, reason: string): void
+⋮----
+// Skip reserved keys, such as the connection promise
+⋮----
+/** Get promise designed to track a connection attempt in progress. Resolves once connected. */
+getConnectionInProgressPromise(
+    wsKey: WsKey,
+  ): DeferredPromise<WSConnectedResult> | undefined
+⋮----
+getAuthenticationInProgressPromise(
+    wsKey: WsKey,
+  ): DeferredPromise<WSConnectedResult & { event: any }> | undefined
+⋮----
+/**
+   * Create a deferred promise designed to track a connection attempt in progress.
+   *
+   * Will throw if existing promise is found.
+   */
+createConnectionInProgressPromise(
+    wsKey: WsKey,
+    throwIfExists: boolean,
+  ): DeferredPromise<WSConnectedResult>
+⋮----
+createAuthenticationInProgressPromise(
+    wsKey: WsKey,
+    throwIfExists: boolean,
+  ): DeferredPromise<WSConnectedResult & { event: any }>
+⋮----
+/** Remove promise designed to track a connection attempt in progress */
+removeConnectingInProgressPromise(wsKey: WsKey): void
+⋮----
+removeAuthenticationInProgressPromise(wsKey: WsKey): void
+⋮----
+/* connection state */
+⋮----
+isWsOpen(key: WsKey): boolean
+⋮----
+getConnectionState(key: WsKey): WsConnectionStateEnum
+⋮----
+setConnectionState(key: WsKey, state: WsConnectionStateEnum)
+⋮----
+isConnectionState(key: WsKey, state: WsConnectionStateEnum): boolean
+⋮----
+/**
+   * Check if we're currently in the process of opening a connection for any reason. Safer than only checking "CONNECTING" as the state
+   * @param key
+   * @returns
+   */
+isConnectionAttemptInProgress(key: WsKey): boolean
+⋮----
+const stateChangeTimeout = 15000; // allow a max 15 second timeout since the last state change before assuming stuck;
+⋮----
+/* subscribed topics */
+⋮----
+getTopics(key: WsKey): Set<TWSTopicSubscribeEventArgs>
+⋮----
+getTopicsAsArray(key: WsKey): TWSTopicSubscribeEventArgs[]
+⋮----
+getTopicsByKey(): Record<string, Set<TWSTopicSubscribeEventArgs>>
+⋮----
+/**
+   * Find matching "topic" request from the store
+   * @param key
+   * @param topic
+   * @returns
+   */
+getMatchingTopic(key: WsKey, topic: TWSTopicSubscribeEventArgs)
+⋮----
+addTopic(key: WsKey, topic: TWSTopicSubscribeEventArgs)
+⋮----
+// Check for duplicate topic. If already tracked, don't store this one
+⋮----
+deleteTopic(key: WsKey, topic: TWSTopicSubscribeEventArgs)
+⋮----
+// Check if we're subscribed to a topic like this
 
 ================
 File: src/types/websockets/ws-general.ts
@@ -6740,187 +6921,6 @@ File: src/index.ts
 File: .nvmrc
 ================
 v24.22.3
-
-================
-File: src/lib/websocket/WsStore.ts
-================
-import WebSocket from 'isomorphic-ws';
-⋮----
-import { DefaultLogger } from './logger.js';
-import {
-  DeferredPromise,
-  WSConnectedResult,
-  WsConnectionStateEnum,
-  WsStoredState,
-} from './WsStore.types.js';
-⋮----
-/**
- * Simple comparison of two objects, recursive for nested objects. Adoped from OKX SDK.
- */
-export function isDeepObjectMatch(object1: any, object2: any): boolean
-⋮----
-// console.log('not same key count', { keys1, keys2 });
-// not the same amount of keys or keys don't match
-⋮----
-// console.log('not same key names: ', { keys1, keys2 });
-⋮----
-type DeferredPromiseRef =
-  (typeof DEFERRED_PROMISE_REF)[keyof typeof DEFERRED_PROMISE_REF];
-⋮----
-export class WsStore<
-WsKey extends string,
-⋮----
-constructor(logger: DefaultLogger)
-⋮----
-/** Get WS stored state for key, optionally create if missing */
-get(
-    key: WsKey,
-    createIfMissing?: true,
-  ): WsStoredState<TWSTopicSubscribeEventArgs>;
-⋮----
-get(
-    key: WsKey,
-    createIfMissing?: false,
-  ): WsStoredState<TWSTopicSubscribeEventArgs> | undefined;
-⋮----
-get(
-    key: WsKey,
-    createIfMissing?: boolean,
-  ): WsStoredState<TWSTopicSubscribeEventArgs> | undefined
-⋮----
-getKeys(): WsKey[]
-⋮----
-create(key: WsKey): WsStoredState<TWSTopicSubscribeEventArgs> | undefined
-⋮----
-delete(key: WsKey): void
-⋮----
-// TODO: should we allow this at all? Perhaps block this from happening...
-⋮----
-/* connection websocket */
-⋮----
-hasExistingActiveConnection(key: WsKey): boolean
-⋮----
-getWs(key: WsKey): WebSocket | undefined
-⋮----
-setWs(key: WsKey, wsConnection: WebSocket): WebSocket
-⋮----
-/**
-   * deferred promises
-   */
-⋮----
-getDeferredPromise<TSuccessResult = any>(
-    wsKey: WsKey,
-    promiseRef: string | DeferredPromiseRef,
-  ): DeferredPromise<TSuccessResult> | undefined
-⋮----
-createDeferredPromise<TSuccessResult = any>(
-    wsKey: WsKey,
-    promiseRef: string | DeferredPromiseRef,
-    throwIfExists: boolean,
-  ): DeferredPromise<TSuccessResult>
-⋮----
-// console.log('existing promise');
-⋮----
-// console.log('create promise');
-⋮----
-// TODO: Once stable, use Promise.withResolvers in future
-⋮----
-resolveDeferredPromise(
-    wsKey: WsKey,
-    promiseRef: string | DeferredPromiseRef,
-    value: unknown,
-    removeAfter: boolean,
-  ): void
-⋮----
-rejectDeferredPromise(
-    wsKey: WsKey,
-    promiseRef: string | DeferredPromiseRef,
-    value: unknown,
-    removeAfter: boolean,
-  ): void
-⋮----
-removeDeferredPromise(
-    wsKey: WsKey,
-    promiseRef: string | DeferredPromiseRef,
-  ): void
-⋮----
-// Just in case it's pending
-⋮----
-rejectAllDeferredPromises(wsKey: WsKey, reason: string): void
-⋮----
-// Skip reserved keys, such as the connection promise
-⋮----
-/** Get promise designed to track a connection attempt in progress. Resolves once connected. */
-getConnectionInProgressPromise(
-    wsKey: WsKey,
-  ): DeferredPromise<WSConnectedResult> | undefined
-⋮----
-getAuthenticationInProgressPromise(
-    wsKey: WsKey,
-  ): DeferredPromise<WSConnectedResult & { event: any }> | undefined
-⋮----
-/**
-   * Create a deferred promise designed to track a connection attempt in progress.
-   *
-   * Will throw if existing promise is found.
-   */
-createConnectionInProgressPromise(
-    wsKey: WsKey,
-    throwIfExists: boolean,
-  ): DeferredPromise<WSConnectedResult>
-⋮----
-createAuthenticationInProgressPromise(
-    wsKey: WsKey,
-    throwIfExists: boolean,
-  ): DeferredPromise<WSConnectedResult & { event: any }>
-⋮----
-/** Remove promise designed to track a connection attempt in progress */
-removeConnectingInProgressPromise(wsKey: WsKey): void
-⋮----
-removeAuthenticationInProgressPromise(wsKey: WsKey): void
-⋮----
-/* connection state */
-⋮----
-isWsOpen(key: WsKey): boolean
-⋮----
-getConnectionState(key: WsKey): WsConnectionStateEnum
-⋮----
-setConnectionState(key: WsKey, state: WsConnectionStateEnum)
-⋮----
-isConnectionState(key: WsKey, state: WsConnectionStateEnum): boolean
-⋮----
-/**
-   * Check if we're currently in the process of opening a connection for any reason. Safer than only checking "CONNECTING" as the state
-   * @param key
-   * @returns
-   */
-isConnectionAttemptInProgress(key: WsKey): boolean
-⋮----
-const stateChangeTimeout = 15000; // allow a max 15 second timeout since the last state change before assuming stuck;
-⋮----
-/* subscribed topics */
-⋮----
-getTopics(key: WsKey): Set<TWSTopicSubscribeEventArgs>
-⋮----
-getTopicsAsArray(key: WsKey): TWSTopicSubscribeEventArgs[]
-⋮----
-getTopicsByKey(): Record<string, Set<TWSTopicSubscribeEventArgs>>
-⋮----
-/**
-   * Find matching "topic" request from the store
-   * @param key
-   * @param topic
-   * @returns
-   */
-getMatchingTopic(key: WsKey, topic: TWSTopicSubscribeEventArgs)
-⋮----
-addTopic(key: WsKey, topic: TWSTopicSubscribeEventArgs)
-⋮----
-// Check for duplicate topic. If already tracked, don't store this one
-⋮----
-deleteTopic(key: WsKey, topic: TWSTopicSubscribeEventArgs)
-⋮----
-// Check if we're subscribed to a topic like this
 
 ================
 File: src/lib/BaseWSClient.ts
@@ -10869,244 +10869,6 @@ export interface OauthCreateFastApiKeyResponse {
 secret: string; // Only returned on creation
 
 ================
-File: src/lib/requestUtils.ts
-================
-/**
- * Used to switch how authentication/requests work under the hood
- */
-⋮----
-/** Spot */
-⋮----
-/** Futures */
-⋮----
-/** Institutional */
-⋮----
-/** Partner */
-⋮----
-/** Affiliate reporting */
-⋮----
-export type RestClientType =
-  (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
-⋮----
-/**
- * Kraken decommissioned demo-futures.kraken.com at 13:00 UTC on 14 July 2026.
- * No replacement demo host exists, and Spot never had a testnet.
- */
-⋮----
-export interface CustomFetchRequestInit {
-  method: string;
-  headers: Record<string, string>;
-  body?: string;
-  signal?: AbortSignal;
-}
-⋮----
-export interface CustomFetchResponse {
-  status: number;
-  statusText: string;
-  headers: { forEach(callback: (value: string, key: string) => void): void };
-  text(): Promise<string>;
-}
-⋮----
-headers:
-text(): Promise<string>;
-⋮----
-export type CustomFetch = (
-  url: string,
-  init: CustomFetchRequestInit,
-) => Promise<CustomFetchResponse>;
-⋮----
-// --- BEGIN shared customFetchFn transport ---
-/**
- * Shared custom fetch transport skeleton. Keep this block identical across Siebly SDKs so a fix can be copied everywhere.
- *
- * Requires `CustomFetchRequestInit` and `CustomFetchResponse` in scope.
- * URL building, content-type defaults and non-2xx handling stay in each SDK.
- */
-⋮----
-/**
- * Reject binary, multipart and stream values, including nested values.
- * Call it on the original params before signing, and again on the final body.
- */
-export function assertCustomFetchFnParamsSupported(
-  value: unknown,
-  seen = new WeakSet<object>(),
-): void
-⋮----
-export interface CustomFetchFnRequest {
-  /** Final request URL, including any query string. */
-  url: string;
-  method?: string;
-  headers?: object | null;
-  data?: unknown;
-  timeout?: number;
-}
-⋮----
-/** Final request URL, including any query string. */
-⋮----
-export interface CustomFetchFnResult {
-  data: any;
-  status: number;
-  statusText: string;
-  headers: Record<string, string>;
-}
-⋮----
-/**
- * Send one request through a fetch-compatible function and return an axios-like response.
- * Errors thrown by fetchFn are not caught. Non-2xx responses are returned, not thrown.
- */
-export async function sendCustomFetchFn(
-  fetchFn: (
-    url: string,
-    init: CustomFetchRequestInit,
-  ) => Promise<CustomFetchResponse>,
-  request: CustomFetchFnRequest,
-): Promise<CustomFetchFnResult>
-⋮----
-// Keep non-JSON bodies as text, as axios does.
-⋮----
-// --- END shared customFetchFn transport ---
-⋮----
-export interface RestClientOptions {
-  /** Your API key */
-  apiKey?: string;
-
-  /** Your API secret */
-  apiSecret?: string;
-
-  /**
-   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
-   * There is no replacement demo host, and Spot never had a testnet.
-   *
-   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
-   *
-   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
-   */
-  testnet?: boolean;
-
-  /**
-   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
-   */
-  apiAccessToken?: string;
-
-  /** Default: false. If true, we'll throw errors if any params are undefined */
-  strictParamValidation?: boolean;
-
-  /**
-   * Optionally override API protocol + domain
-   * e.g baseUrl: 'https://api.kraken.com'
-   **/
-  baseUrl?: string;
-
-  /**
-   * Default: true. Whether to post-process request exceptions (and throw them).
-   * Setting false returns raw errors, which may contain credentials; do not log them directly.
-   */
-  parseExceptions?: boolean;
-
-  customTimestampFn?: () => number;
-
-  /**
-   * Enable keep alive for REST API requests (via axios).
-   */
-  keepAlive?: boolean;
-
-  /**
-   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
-   * Only relevant if keepAlive is set to true.
-   * Default: 1000 (defaults comes from https agent)
-   */
-  keepAliveMsecs?: number;
-
-  /**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
-
-  /**
-   * Set customFetchFn to use a fetch-compatible transport (e.g. native fetch or a Workers wrapper).
-   * Axios request options, adapters, agents and interceptors are ignored, except timeout,
-   * which uses AbortSignal.timeout() when supported. Default: unset (axios).
-   */
-  customFetchFn?: (
-    url: string,
-    init: CustomFetchRequestInit,
-  ) => Promise<CustomFetchResponse>;
-}
-⋮----
-/** Your API key */
-⋮----
-/** Your API secret */
-⋮----
-/**
-   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
-   * There is no replacement demo host, and Spot never had a testnet.
-   *
-   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
-   *
-   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
-   */
-⋮----
-/**
-   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
-   */
-⋮----
-/** Default: false. If true, we'll throw errors if any params are undefined */
-⋮----
-/**
-   * Optionally override API protocol + domain
-   * e.g baseUrl: 'https://api.kraken.com'
-   **/
-⋮----
-/**
-   * Default: true. Whether to post-process request exceptions (and throw them).
-   * Setting false returns raw errors, which may contain credentials; do not log them directly.
-   */
-⋮----
-/**
-   * Enable keep alive for REST API requests (via axios).
-   */
-⋮----
-/**
-   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
-   * Only relevant if keepAlive is set to true.
-   * Default: 1000 (defaults comes from https agent)
-   */
-⋮----
-/**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-⋮----
-/**
-   * Set customFetchFn to use a fetch-compatible transport (e.g. native fetch or a Workers wrapper).
-   * Axios request options, adapters, agents and interceptors are ignored, except timeout,
-   * which uses AbortSignal.timeout() when supported. Default: unset (axios).
-   */
-⋮----
-/** Copy diagnostic data without retaining credentials or live request objects. */
-export function redactErrorData(value: any, seen = new WeakSet<object>()): any
-⋮----
-export function serializeParams<T extends Record<string, any> | undefined = {}>(
-  params: T,
-  strict_validation: boolean | undefined,
-  encodeValues: boolean,
-  prefixWith: string,
-  repeatArrayValuesAsKVPairs: boolean,
-): string
-⋮----
-// Only prefix if there's a value
-⋮----
-export function isEmptyObject(obj: any, acceptStringIfNotEmpty: boolean)
-⋮----
-export function getRestBaseUrl(
-  restClientOptions: RestClientOptions,
-  restClientType: RestClientType,
-): string
-
-================
 File: src/DerivativesClient.ts
 ================
 import { nanoid } from 'nanoid';
@@ -12061,323 +11823,244 @@ checkApiKeyV3(): Promise<FuturesApiKeyV3Check>
 getAccountMarketShare(): Promise<FuturesMarketShare>
 
 ================
-File: src/lib/BaseRestClient.ts
+File: src/lib/requestUtils.ts
 ================
-import axios, {
-  AxiosError,
-  AxiosRequestConfig,
-  AxiosResponse,
-  Method,
-} from 'axios';
-// NOTE: https.Agent is Node.js-only and not available in browser environments
-// Browser builds (via webpack) exclude this module - see webpack.config.js fallback settings
-import https from 'https';
+/**
+ * Used to switch how authentication/requests work under the hood
+ */
 ⋮----
-import { neverGuard } from './misc-util.js';
-import {
-  APIIDMain,
-  APIIDMainKey,
-  assertCustomFetchFnParamsSupported,
-  CustomFetchFnResult,
-  getRestBaseUrl,
-  isEmptyObject,
-  redactErrorData,
-  REST_CLIENT_TYPE_ENUM,
-  RestClientOptions,
-  RestClientType,
-  sendCustomFetchFn,
-  serializeParams,
-} from './requestUtils.js';
-import {
-  checkWebCryptoAPISupported,
-  hashMessage,
-  SignAlgorithm,
-  SignEncodeMethod,
-  signMessage,
-  SignMessageOptions,
-} from './webCryptoAPI.js';
+/** Spot */
 ⋮----
-interface SignedRequest<
-  T extends object | undefined = {},
-  TReqData = object,
-  TReqQuery = object,
-> {
-  originalParams: T;
-  paramsWithSign?: T & { sign: string };
-  // all request params intended for request body (e.g. POST)
-  requestData?: TReqData;
-  // all params intended for request query string (e.g. GET)
-  requestQuery?: TReqQuery;
-  serializedParams: string;
-  sign: string;
-  queryParamsWithSign: string;
-  timestamp: number;
-  recvWindow: number;
-  nonce?: string;
-}
+/** Futures */
 ⋮----
-// all request params intended for request body (e.g. POST)
+/** Institutional */
 ⋮----
-// all params intended for request query string (e.g. GET)
+/** Partner */
 ⋮----
-interface UnsignedRequest<T extends object | undefined = {}> {
-  originalParams: T;
-  paramsWithSign: T;
-  queryParamsWithSign: undefined;
-}
+/** Affiliate reporting */
 ⋮----
-type SignMethod = 'kraken';
+export type RestClientType =
+  (typeof REST_CLIENT_TYPE_ENUM)[keyof typeof REST_CLIENT_TYPE_ENUM];
 ⋮----
 /**
- * Some requests require some params to be in the query string and some in the body. Some even support passing params via headers.
- * This type anticipates these are possible in any combination.
+ * Kraken decommissioned demo-futures.kraken.com at 13:00 UTC on 14 July 2026.
+ * No replacement demo host exists, and Spot never had a testnet.
+ */
+⋮----
+export interface CustomFetchRequestInit {
+  method: string;
+  headers: Record<string, string>;
+  body?: string;
+  signal?: AbortSignal;
+}
+⋮----
+export interface CustomFetchResponse {
+  status: number;
+  statusText: string;
+  headers: { forEach(callback: (value: string, key: string) => void): void };
+  text(): Promise<string>;
+}
+⋮----
+headers:
+text(): Promise<string>;
+⋮----
+export type CustomFetch = (
+  url: string,
+  init: CustomFetchRequestInit,
+) => Promise<CustomFetchResponse>;
+⋮----
+// --- BEGIN shared customFetchFn transport ---
+/**
+ * Shared custom fetch transport skeleton. Keep this block identical across Siebly SDKs so a fix can be copied everywhere.
  *
- * The request builder will automatically handle where parameters should go.
+ * Requires `CustomFetchRequestInit` and `CustomFetchResponse` in scope.
+ * URL building, content-type defaults and non-2xx handling stay in each SDK.
  */
-type ParamsInQueryBodyOrHeader = {
-  query?: object;
-  body?: object;
-  headers?: object;
-};
-⋮----
-// request: {
-//   url: response.config.url,
-//   method: response.config.method,
-//   data: response.config.data,
-//   headers: response.config.headers,
-// },
 ⋮----
 /**
- * Impure, mutates params to remove any values that have a key but are undefined.
+ * Reject binary, multipart and stream values, including nested values.
+ * Call it on the original params before signing, and again on the final body.
  */
-function deleteUndefinedValues(params?: any): void
+export function assertCustomFetchFnParamsSupported(
+  value: unknown,
+  seen = new WeakSet<object>(),
+): void
 ⋮----
-export abstract class BaseRestClient
+export interface CustomFetchFnRequest {
+  /** Final request URL, including any query string. */
+  url: string;
+  method?: string;
+  headers?: object | null;
+  data?: unknown;
+  timeout?: number;
+}
 ⋮----
-// A unique incrementing nonce
+/** Final request URL, including any query string. */
 ⋮----
-/** Defines the client type (affecting how requests & signatures behave) */
-abstract getClientType(): RestClientType;
-⋮----
-/**
-   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
-   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
-   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
-   */
-constructor(
-    restClientOptions: RestClientOptions = {},
-    networkOptions: AxiosRequestConfig = {},
-  )
-⋮----
-/** Throw errors if any request params are empty */
-⋮----
-/** in ms == 5 minutes by default */
-⋮----
-/** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
-⋮----
-// If enabled, configure a https agent with keepAlive enabled
-// NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
-// as the 'https' module is excluded via webpack fallback configuration.
-// Browser connection pooling is handled automatically by the browser itself.
-⋮----
-// Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
-⋮----
-// For more advanced configuration, raise an issue on GitHub or use the "networkOptions"
-// parameter to define a custom httpsAgent with the desired properties
-⋮----
-// Check Web Crypto API support when credentials are provided
-⋮----
-// Throw if one of the 3 values is missing, but at least one of them is set
+export interface CustomFetchFnResult {
+  data: any;
+  status: number;
+  statusText: string;
+  headers: Record<string, string>;
+}
 ⋮----
 /**
-   * Generates a timestamp for signing API requests.
-   *
-   * This method can be overridden or customized using `customTimestampFn`
-   * to implement a custom timestamp synchronization mechanism.
-   * If no custom function is provided, it defaults to the current system time.
-   */
-private getSignTimestampMs(): number
-⋮----
-private getNextRequestNonce(): string
-⋮----
-private hasValidCredentials()
-⋮----
-setAccessToken(newAccessToken: string)
-⋮----
-hasAccessToken(): boolean
-⋮----
-protected get(endpoint: string, params?: object)
-⋮----
-// GET only supports params in the query string
-⋮----
-protected post(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-protected getPrivate(endpoint: string, params?: object)
-⋮----
-// GET only supports params in the query string
-⋮----
-protected postPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-protected deletePrivate(
-    endpoint: string,
-    params?: ParamsInQueryBodyOrHeader,
-  )
-⋮----
-protected putPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-// protected patchPrivate(endpoint: string, params?: any) {
-protected patchPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
-⋮----
-/**
-   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
-   */
-private async _call(
-    method: Method,
-    endpoint: string,
-    params?: ParamsInQueryBodyOrHeader,
-    isPublicApi?: boolean,
-  ): Promise<any>
-⋮----
-// Sanity check to make sure it's only ever prefixed by one forward slash
-⋮----
-// Check the original params before signing serialises or mutates them.
-⋮----
-// Build a request and handle signature process
-⋮----
-// Dispatch request
-// Await outside the parser chain so caller-owned fetch/network errors retain identity.
-⋮----
-// Throw if API returns an error (e.g. insufficient balance)
-⋮----
-// const res = {
-//   result: 'error',
-//   error: 'authenticationError',
-//   serverTime: '2025-10-29T15:02:39.341Z',
-// };
-⋮----
-// Keep useful diagnostics, not Axios adapters, agents or sockets.
-// The original query/body are already included in params above.
-⋮----
-/**
-   * @private generic handler to parse request exceptions
-   */
-parseException(e: any, requestParams: any): unknown
-⋮----
-// Something happened in setting up the request that triggered an error
-⋮----
-// Non-axios values pass through untouched.
-⋮----
-// request made but no response received.
-// Throw a fresh AxiosError so axios.isAxiosError() still holds, without
-// the original config, request or cause (signed headers, keys, URLs).
-⋮----
-// The request was made and the server responded with a status code
-// that falls out of the range of 2xx
-⋮----
-// console.error('err: ', response?.data);
-⋮----
-// Prevent credentials from leaking into error messages
-⋮----
-private getDiagnosticRequestOptions()
-⋮----
-// Exclude credentials, custom signers, URLs, headers, and unknown options.
-⋮----
-private async signMessage(
-    paramsStr: string,
-    secret: string,
-    method: SignEncodeMethod,
-    algorithm: SignAlgorithm,
-    options?: SignMessageOptions,
-  ): Promise<string>
-⋮----
-/**
-   * @private sign request and set recv window
-   */
-private async signRequest<
-    T extends ParamsInQueryBodyOrHeader | undefined = {},
-  >(
-    data: T,
-    endpoint: string,
-    method: Method,
-    signMethod: SignMethod,
-  ): Promise<SignedRequest<T>>
-⋮----
-// handle JSON preprocessing for requests, including embedded stringify
-⋮----
-// Don't prefix with ? as part of sign. Prefix after sign
-⋮----
-// Array values are repeated into key value pairs
-// E.g. orderIds:[1,2] becomes orderIds=1&orderIds=2
-⋮----
-// Set default nonce, if not set yet
-⋮----
-// Allow nonce override in reuqest
-// Should never fallback to new nonce, since it's pre-set above with default val
-⋮----
-// for spot, serialise GET params, use JSON for POST
-⋮----
-// Only sign when no access token is provided
-⋮----
-// node:crypto equivalent
-// const sign = createHmac(
-//   'sha512',
-//   Buffer.from(this.apiSecret!, 'base64'),
-// )
-//   .update(signMessage, 'binary')
-//   .digest('base64');
-⋮----
-// Check if this is a base64 decoding error (invalid API credentials)
-⋮----
-// Re-throw other errors as-is
-⋮----
-// ONLY the query params. The rest goes in the body, if there is a body.
-⋮----
-const nonce = ''; //this.getNextRequestNonce();
-⋮----
-// Only sign when no access token is provided
-⋮----
-// node:crypto equivalent
-// const sign = createHmac(
-//   'sha512',
-//   Buffer.from(this.apiSecret!, 'base64'),
-// )
-//   .update(signMessage, 'binary')
-//   .digest('base64');
-⋮----
-// Submitted as query string in form body
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: true,
-  ): Promise<UnsignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: false | undefined,
-  ): Promise<SignedRequest<TParams>>;
-⋮----
-private async prepareSignParams<TParams extends object | undefined>(
-    method: Method,
-    endpoint: string,
-    signMethod: SignMethod,
-    params?: TParams,
-    isPublicApi?: boolean,
-  )
-⋮----
-/** Returns an axios request object. Handles signing process automatically if this is a private API call */
-private async buildRequest(
-    method: Method,
-    endpoint: string,
+ * Send one request through a fetch-compatible function and return an axios-like response.
+ * Errors thrown by fetchFn are not caught. Non-2xx responses are returned, not thrown.
+ */
+export async function sendCustomFetchFn(
+  fetchFn: (
     url: string,
-    params?: ParamsInQueryBodyOrHeader,
-    isPublicApi?: boolean,
-  ): Promise<AxiosRequestConfig>
+    init: CustomFetchRequestInit,
+  ) => Promise<CustomFetchResponse>,
+  request: CustomFetchFnRequest,
+): Promise<CustomFetchFnResult>
+⋮----
+// Keep non-JSON bodies as text, as axios does.
+⋮----
+// --- END shared customFetchFn transport ---
+⋮----
+export interface RestClientOptions {
+  /** Your API key */
+  apiKey?: string;
+
+  /** Your API secret */
+  apiSecret?: string;
+
+  /**
+   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
+   * There is no replacement demo host, and Spot never had a testnet.
+   *
+   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
+   *
+   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
+   */
+  testnet?: boolean;
+
+  /**
+   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
+   */
+  apiAccessToken?: string;
+
+  /** Default: false. If true, we'll throw errors if any params are undefined */
+  strictParamValidation?: boolean;
+
+  /**
+   * Optionally override API protocol + domain
+   * e.g baseUrl: 'https://api.kraken.com'
+   **/
+  baseUrl?: string;
+
+  /**
+   * Default: true. Whether to post-process request exceptions (and throw them).
+   * Setting false returns raw errors, which may contain credentials; do not log them directly.
+   */
+  parseExceptions?: boolean;
+
+  customTimestampFn?: () => number;
+
+  /**
+   * Enable keep alive for REST API requests (via axios).
+   */
+  keepAlive?: boolean;
+
+  /**
+   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
+   * Only relevant if keepAlive is set to true.
+   * Default: 1000 (defaults comes from https agent)
+   */
+  keepAliveMsecs?: number;
+
+  /**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
+
+  /**
+   * Set customFetchFn to use native fetch or a fetch-compatible wrapper instead of axios
+   * (e.g. a Workers fetcher adding an AbortSignal or cache: 'no-store'). Default: axios.
+   * Axios-only settings (networkOptions, adapters, agents, interceptors) are ignored,
+   * except timeout, which uses AbortSignal.timeout() when available.
+   */
+  customFetchFn?: (
+    url: string,
+    init: CustomFetchRequestInit,
+  ) => Promise<CustomFetchResponse>;
+}
+⋮----
+/** Your API key */
+⋮----
+/** Your API secret */
+⋮----
+/**
+   * Kraken retired the Futures demo (testnet) environment on 14 July 2026.
+   * There is no replacement demo host, and Spot never had a testnet.
+   *
+   * Setting this to `true` throws. The live environment is used when it is omitted or `false`.
+   *
+   * See https://support.kraken.com/articles/360024809011-api-testing-environment-derivatives
+   */
+⋮----
+/**
+   * Use an OAuth2 Bearer token instead of API key signing for private requests. For guidance refer to: https://github.com/sieblyio/kucoin-api/issues/2
+   */
+⋮----
+/** Default: false. If true, we'll throw errors if any params are undefined */
+⋮----
+/**
+   * Optionally override API protocol + domain
+   * e.g baseUrl: 'https://api.kraken.com'
+   **/
+⋮----
+/**
+   * Default: true. Whether to post-process request exceptions (and throw them).
+   * Setting false returns raw errors, which may contain credentials; do not log them directly.
+   */
+⋮----
+/**
+   * Enable keep alive for REST API requests (via axios).
+   */
+⋮----
+/**
+   * When using HTTP KeepAlive, how often to send TCP KeepAlive packets over sockets being kept alive. Default = 1000.
+   * Only relevant if keepAlive is set to true.
+   * Default: 1000 (defaults comes from https agent)
+   */
+⋮----
+/**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+⋮----
+/**
+   * Set customFetchFn to use native fetch or a fetch-compatible wrapper instead of axios
+   * (e.g. a Workers fetcher adding an AbortSignal or cache: 'no-store'). Default: axios.
+   * Axios-only settings (networkOptions, adapters, agents, interceptors) are ignored,
+   * except timeout, which uses AbortSignal.timeout() when available.
+   */
+⋮----
+/** Copy diagnostic data without retaining credentials or live request objects. */
+export function redactErrorData(value: any, seen = new WeakSet<object>()): any
+⋮----
+export function serializeParams<T extends Record<string, any> | undefined = {}>(
+  params: T,
+  strict_validation: boolean | undefined,
+  encodeValues: boolean,
+  prefixWith: string,
+  repeatArrayValuesAsKVPairs: boolean,
+): string
+⋮----
+// Only prefix if there's a value
+⋮----
+export function isEmptyObject(obj: any, acceptStringIfNotEmpty: boolean)
+⋮----
+export function getRestBaseUrl(
+  restClientOptions: RestClientOptions,
+  restClientType: RestClientType,
+): string
 
 ================
 File: src/SpotClient.ts
@@ -14832,6 +14515,322 @@ If you want to learn more about integrating with Kraken's APIs & WebSockets:
 - Check the Siebly JavaScript SDK for Kraken on npm: [`@siebly/kraken-api`](https://www.npmjs.com/package/@siebly/kraken-api)
 - Browse the source code of the Siebly JavaScript SDK for Kraken on GitHub: [`sieblyio/kraken-api`](https://github.com/sieblyio/kraken-api)
 - Explore the wider SDK ecosystem: [Siebly.io](https://siebly.io)
+
+================
+File: src/lib/BaseRestClient.ts
+================
+import axios, {
+  AxiosError,
+  AxiosRequestConfig,
+  AxiosResponse,
+  Method,
+} from 'axios';
+// NOTE: https.Agent is Node.js-only and not available in browser environments
+// Browser builds (via webpack) exclude this module - see webpack.config.js fallback settings
+import https from 'https';
+⋮----
+import { neverGuard } from './misc-util.js';
+import {
+  APIIDMain,
+  APIIDMainKey,
+  assertCustomFetchFnParamsSupported,
+  CustomFetchFnResult,
+  getRestBaseUrl,
+  isEmptyObject,
+  redactErrorData,
+  REST_CLIENT_TYPE_ENUM,
+  RestClientOptions,
+  RestClientType,
+  sendCustomFetchFn,
+  serializeParams,
+} from './requestUtils.js';
+import {
+  checkWebCryptoAPISupported,
+  hashMessage,
+  SignAlgorithm,
+  SignEncodeMethod,
+  signMessage,
+  SignMessageOptions,
+} from './webCryptoAPI.js';
+⋮----
+interface SignedRequest<
+  T extends object | undefined = {},
+  TReqData = object,
+  TReqQuery = object,
+> {
+  originalParams: T;
+  paramsWithSign?: T & { sign: string };
+  // all request params intended for request body (e.g. POST)
+  requestData?: TReqData;
+  // all params intended for request query string (e.g. GET)
+  requestQuery?: TReqQuery;
+  serializedParams: string;
+  sign: string;
+  queryParamsWithSign: string;
+  timestamp: number;
+  recvWindow: number;
+  nonce?: string;
+}
+⋮----
+// all request params intended for request body (e.g. POST)
+⋮----
+// all params intended for request query string (e.g. GET)
+⋮----
+interface UnsignedRequest<T extends object | undefined = {}> {
+  originalParams: T;
+  paramsWithSign: T;
+  queryParamsWithSign: undefined;
+}
+⋮----
+type SignMethod = 'kraken';
+⋮----
+/**
+ * Some requests require some params to be in the query string and some in the body. Some even support passing params via headers.
+ * This type anticipates these are possible in any combination.
+ *
+ * The request builder will automatically handle where parameters should go.
+ */
+type ParamsInQueryBodyOrHeader = {
+  query?: object;
+  body?: object;
+  headers?: object;
+};
+⋮----
+// request: {
+//   url: response.config.url,
+//   method: response.config.method,
+//   data: response.config.data,
+//   headers: response.config.headers,
+// },
+⋮----
+/**
+ * Impure, mutates params to remove any values that have a key but are undefined.
+ */
+function deleteUndefinedValues(params?: any): void
+⋮----
+export abstract class BaseRestClient
+⋮----
+// A unique incrementing nonce
+⋮----
+/** Defines the client type (affecting how requests & signatures behave) */
+abstract getClientType(): RestClientType;
+⋮----
+/**
+   * Create an instance of the REST client. Pass API credentials in the object in the first parameter.
+   * @param {RestClientOptions} [restClientOptions={}] options to configure REST API connectivity
+   * @param {AxiosRequestConfig} [networkOptions={}] HTTP networking options for axios
+   */
+constructor(
+    restClientOptions: RestClientOptions = {},
+    networkOptions: AxiosRequestConfig = {},
+  )
+⋮----
+/** Throw errors if any request params are empty */
+⋮----
+/** in ms == 5 minutes by default */
+⋮----
+/** inject custom request options based on axios specs - see axios docs for more guidance on AxiosRequestConfig: https://github.com/axios/axios#request-config */
+⋮----
+// If enabled, configure a https agent with keepAlive enabled
+// NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
+// as the 'https' module is excluded via webpack fallback configuration.
+// Browser connection pooling is handled automatically by the browser itself.
+⋮----
+// Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
+⋮----
+// For more advanced configuration, raise an issue on GitHub or use the "networkOptions"
+// parameter to define a custom httpsAgent with the desired properties
+⋮----
+// Check Web Crypto API support when credentials are provided
+⋮----
+// Throw if one of the 3 values is missing, but at least one of them is set
+⋮----
+/**
+   * Generates a timestamp for signing API requests.
+   *
+   * This method can be overridden or customized using `customTimestampFn`
+   * to implement a custom timestamp synchronization mechanism.
+   * If no custom function is provided, it defaults to the current system time.
+   */
+private getSignTimestampMs(): number
+⋮----
+private getNextRequestNonce(): string
+⋮----
+private hasValidCredentials()
+⋮----
+setAccessToken(newAccessToken: string)
+⋮----
+hasAccessToken(): boolean
+⋮----
+protected get(endpoint: string, params?: object)
+⋮----
+// GET only supports params in the query string
+⋮----
+protected post(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+protected getPrivate(endpoint: string, params?: object)
+⋮----
+// GET only supports params in the query string
+⋮----
+protected postPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+protected deletePrivate(
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+  )
+⋮----
+protected putPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+// protected patchPrivate(endpoint: string, params?: any) {
+protected patchPrivate(endpoint: string, params?: ParamsInQueryBodyOrHeader)
+⋮----
+/**
+   * @private Make a HTTP request to a specific endpoint. Private endpoint API calls are automatically signed.
+   */
+private async _call(
+    method: Method,
+    endpoint: string,
+    params?: ParamsInQueryBodyOrHeader,
+    isPublicApi?: boolean,
+  ): Promise<any>
+⋮----
+// Sanity check to make sure it's only ever prefixed by one forward slash
+⋮----
+// Build a request and handle signature process
+⋮----
+// Keep useful diagnostics, not Axios adapters, agents or sockets.
+// The original query/body are already included in params above.
+⋮----
+// Await fetch outside the parsing catch so caller-supplied errors retain identity.
+⋮----
+// Throw if API returns an error (e.g. insufficient balance)
+⋮----
+// const res = {
+//   result: 'error',
+//   error: 'authenticationError',
+//   serverTime: '2025-10-29T15:02:39.341Z',
+// };
+⋮----
+/**
+   * @private generic handler to parse request exceptions
+   */
+parseException(e: any, requestParams: any): unknown
+⋮----
+// Something happened in setting up the request that triggered an Error
+⋮----
+// Non-axios values pass through untouched.
+⋮----
+// request made but no response received.
+// Throw a fresh AxiosError so axios.isAxiosError() still holds, without
+// the original config, request or cause (signed headers, keys, URLs).
+⋮----
+// The request was made and the server responded with a status code
+// that falls out of the range of 2xx
+⋮----
+// console.error('err: ', response?.data);
+⋮----
+// Prevent credentials from leaking into error messages
+⋮----
+private getDiagnosticRequestOptions()
+⋮----
+// Exclude credentials, custom signers, URLs, headers, and unknown options.
+⋮----
+private async signMessage(
+    paramsStr: string,
+    secret: string,
+    method: SignEncodeMethod,
+    algorithm: SignAlgorithm,
+    options?: SignMessageOptions,
+  ): Promise<string>
+⋮----
+/**
+   * @private sign request and set recv window
+   */
+private async signRequest<
+    T extends ParamsInQueryBodyOrHeader | undefined = {},
+  >(
+    data: T,
+    endpoint: string,
+    method: Method,
+    signMethod: SignMethod,
+  ): Promise<SignedRequest<T>>
+⋮----
+// handle JSON preprocessing for requests, including embedded stringify
+⋮----
+// Don't prefix with ? as part of sign. Prefix after sign
+⋮----
+// Array values are repeated into key value pairs
+// E.g. orderIds:[1,2] becomes orderIds=1&orderIds=2
+⋮----
+// Set default nonce, if not set yet
+⋮----
+// Allow nonce override in reuqest
+// Should never fallback to new nonce, since it's pre-set above with default val
+⋮----
+// for spot, serialise GET params, use JSON for POST
+⋮----
+// Only sign when no access token is provided
+⋮----
+// node:crypto equivalent
+// const sign = createHmac(
+//   'sha512',
+//   Buffer.from(this.apiSecret!, 'base64'),
+// )
+//   .update(signMessage, 'binary')
+//   .digest('base64');
+⋮----
+// Check if this is a base64 decoding error (invalid API credentials)
+⋮----
+// Re-throw other errors as-is
+⋮----
+// ONLY the query params. The rest goes in the body, if there is a body.
+⋮----
+const nonce = ''; //this.getNextRequestNonce();
+⋮----
+// Only sign when no access token is provided
+⋮----
+// node:crypto equivalent
+// const sign = createHmac(
+//   'sha512',
+//   Buffer.from(this.apiSecret!, 'base64'),
+// )
+//   .update(signMessage, 'binary')
+//   .digest('base64');
+⋮----
+// Submitted as query string in form body
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: true,
+  ): Promise<UnsignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: false | undefined,
+  ): Promise<SignedRequest<TParams>>;
+⋮----
+private async prepareSignParams<TParams extends object | undefined>(
+    method: Method,
+    endpoint: string,
+    signMethod: SignMethod,
+    params?: TParams,
+    isPublicApi?: boolean,
+  )
+⋮----
+/** Returns an axios request object. Handles signing process automatically if this is a private API call */
+private async buildRequest(
+    method: Method,
+    endpoint: string,
+    url: string,
+    params?: ParamsInQueryBodyOrHeader,
+    isPublicApi?: boolean,
+  ): Promise<AxiosRequestConfig>
 
 ================
 File: README.md
