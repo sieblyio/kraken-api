@@ -2,12 +2,21 @@
  * Market Data
  */
 
+export interface SpotGetAssetInfoParams {
+  asset?: string;
+  aclass?: 'currency' | 'tokenized_asset';
+  /** Include tokenized asset SPV entries. Defaults to true; ignored when asset is specified. */
+  include_spv?: boolean;
+}
+
 export interface SpotGetAssetPairsParams {
   pair?: string;
   aclass_base?: 'currency' | 'tokenized_asset';
   info?: 'info' | 'leverage' | 'fees' | 'margin';
   country_code?: string;
   execution_venue?: string;
+  /** Include tokenized asset SPV entries. Defaults to true; ignored when pair is specified. */
+  include_spv?: boolean;
 }
 
 export interface SpotGetOHLCParams {

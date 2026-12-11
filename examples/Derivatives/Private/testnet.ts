@@ -118,20 +118,19 @@ async function initiateWalletTransfer() {
   }
 }
 
-async function initiateWithdrawalToSpot() {
+async function transferFuturesToSpot() {
   try {
-    // Withdraw from Futures to Spot wallet
-    const withdrawal = await client.submitTransferToSpot({
-      currency: 'USDT',
-      amount: '100',
-      sourceWallet: 'cash', // Default is cash wallet
+    // Move funds from a Futures wallet to the Kraken Spot wallet.
+    // Requires withdrawal permission and settles before the response.
+    const transfer = await client.submitWalletTransfer({
+      fromAccount: 'cash',
+      toAccount: 'spot',
+      unit: 'usdt',
+      amount: 100,
     });
-    console.log('Withdrawal Result: ', JSON.stringify(withdrawal, null, 2));
-
-    // Response includes:
-    // - uid: Withdrawal reference ID
+    console.log('Transfer result: ', JSON.stringify(transfer, null, 2));
   } catch (e) {
-    console.error('Initiate withdrawal to spot error: ', e);
+    console.error('Futures to Spot transfer error: ', e);
   }
 }
 
@@ -247,7 +246,7 @@ getOpenPositions();
 getFills();
 getFillsBeforeTime();
 // initiateWalletTransfer();
-// initiateWithdrawalToSpot();
+// transferFuturesToSpot();
 getOrderEvents();
 getOrderEventsBySymbol();
 getExecutionEvents();
