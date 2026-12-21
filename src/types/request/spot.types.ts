@@ -81,6 +81,8 @@ export interface SpotGetRecentSpreadsParams {
 
 export interface SpotGetAccountBalanceParams {
   rebase_multiplier?: 'rebased' | 'base';
+  /** Use display names such as BTC and USD as balance keys. */
+  assetVersion?: 1;
   account_id?: string;
 }
 
@@ -92,6 +94,8 @@ export interface SpotGetOpenOrdersParams {
   trades?: boolean;
   userref?: number;
   cl_ord_id?: string;
+  /** Filter by pair asset class, for example `tokenized_asset`. */
+  aclass?: string;
   consolidate_taker?: boolean;
   with_cursor?: boolean;
   limit?: number;
@@ -112,6 +116,7 @@ export interface SpotGetClosedOrdersParams {
   cursor?: string;
   closetime?: 'open' | 'close' | 'both';
   consolidate_taker?: boolean;
+  /** @deprecated Use cursor pagination with `with_cursor` and `cursor`. */
   without_count?: boolean;
   rebase_multiplier?: 'rebased' | 'base';
   account_id?: string;
@@ -142,6 +147,9 @@ export interface SpotGetTradesHistoryParams {
   with_cursor?: boolean;
   cursor?: string;
   consolidate_taker?: boolean;
+  /** @deprecated Use cursor pagination with `with_cursor` and `cursor`. */
+  without_count?: boolean;
+  /** @deprecated Use the Ledgers endpoint with `refids` to look up trade ledger entries. */
   ledgers?: boolean;
   rebase_multiplier?: 'rebased' | 'base';
   pair?: string;
@@ -197,8 +205,12 @@ export interface SpotGetLedgersInfoParams {
   ofs?: number;
   with_cursor?: boolean;
   cursor?: string;
+  /** @deprecated Use cursor pagination with `with_cursor` and `cursor`. */
   without_count?: boolean;
   rebase_multiplier?: 'rebased' | 'base';
+  /** Filter by up to 10 reference IDs. */
+  refids?: { type: 'trade' | 'flexline'; id: string }[];
+  quote?: { asset: string; aclass: 'currency' };
 }
 
 export interface SpotQueryLedgersParams {

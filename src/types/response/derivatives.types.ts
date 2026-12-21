@@ -58,6 +58,8 @@ export interface FuturesTicker {
   extrinsicValue?: number; // Only for options
   fundingRate?: number; // Only for perpetuals
   fundingRatePrediction?: number; // Only for perpetuals
+  relativeFundingRate?: number; // Only for perpetuals
+  relativeFundingRatePrediction?: number; // Only for perpetuals
   suspended: boolean;
   indexPrice: number;
   postOnly: boolean;
@@ -521,6 +523,8 @@ export interface FuturesFlexAccount {
   portfolioValue: number;
   collateralValue: number;
   pnl: number;
+  spotMarginPnl?: number; // Unrealized Spot margin PnL in USD
+  futuresPnl?: number; // Unrealized Futures price PnL in USD, excluding funding
   unrealizedFunding: number;
   totalUnrealized: number;
   totalUnrealizedAsMargin: number;

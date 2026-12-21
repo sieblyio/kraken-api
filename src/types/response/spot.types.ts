@@ -284,6 +284,10 @@ export interface SpotTradeBalance {
   mf: string; // Free margin
   ml: string; // Margin level
   uv: string; // Unexecuted value
+  cl?: string; // Credit line and FlexLine borrowing
+  upl?: string; // Unrealized PnL from Spot margin and cross-margin derivatives
+  lmr?: string; // Total liquidation margin requirement
+  lml?: string; // Liquidation margin level
 }
 
 export interface SpotOpenOrderDescription {
@@ -327,9 +331,15 @@ export interface SpotOpenOrder {
   displayvolremain?: string;
   ext_ord_id?: string;
   link_id?: string;
+  strategy_id?: string;
+  strategy_type?: string;
+  group_id?: string;
+  group_type?: 'oco' | 'oto' | 'bracket' | (string & {});
+  group_role?: string;
   reduce_only?: boolean;
   trigger?: 'last' | 'index';
   margin?: boolean;
+  /** Comma-separated order details, including `creditliquidated`. */
   misc: string;
   stopped?: string;
   touched?: string;
@@ -337,6 +347,7 @@ export interface SpotOpenOrder {
   partial?: string;
   amended?: string;
   sender_sub_id: string | null;
+  /** Comma-separated order flags, including `iceberg`, `triggered_by_automation`, `instant-settle`, and `ipo`. */
   oflags: string;
   trades?: string[];
 }
@@ -389,7 +400,7 @@ export interface SpotOrderAmendsResponse {
 
 export interface SpotTrade {
   ordertxid: string;
-  postxid: string;
+  postxid?: string;
   pair: string;
   time: number;
   type: string;
@@ -501,6 +512,8 @@ export interface SpotLedgerEntry {
   asset: string;
   amount: string;
   fee: string;
+  quoted_amount?: string;
+  quoted_fee?: string;
   balance: string;
 }
 

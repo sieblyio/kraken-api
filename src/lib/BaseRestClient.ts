@@ -739,7 +739,10 @@ export abstract class BaseRestClient {
 
           const nonce = ''; //this.getNextRequestNonce();
 
-          const signInput = `${serialisedQueryParams}${serialisedBodyParams}${nonce}${signEndpoint}`;
+          const postData = [serialisedQueryParams, serialisedBodyParams]
+            .filter(Boolean)
+            .join('&');
+          const signInput = `${postData}${nonce}${signEndpoint}`;
 
           // Only sign when no access token is provided
           if (!this.hasAccessToken()) {
