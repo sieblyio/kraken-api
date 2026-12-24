@@ -221,12 +221,10 @@ export class DerivativesClient extends BaseRestClient {
   ): Promise<
     DerivativesAPISuccessResponse<{ batchStatus: FuturesBatchOrderStatus[] }>
   > {
-    const { ProcessBefore, json } = params;
+    const { processBefore, ProcessBefore, json } = params;
     return this.postPrivate('derivatives/api/v3/batchorder', {
-      body: {
-        ProcessBefore: ProcessBefore,
-        json,
-      },
+      body: { json },
+      query: { processBefore: processBefore ?? ProcessBefore },
     });
   }
 

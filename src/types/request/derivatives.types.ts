@@ -57,6 +57,9 @@ export interface FuturesBatchOrderCancel {
 }
 
 export interface FuturesBatchOrderParams {
+  /** Reject the batch if it cannot be processed before this ISO 8601 timestamp. */
+  processBefore?: string;
+  /** @deprecated Use processBefore instead. */
   ProcessBefore?: string;
   json: {
     batchOrder: (
