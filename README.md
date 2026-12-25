@@ -1,4 +1,4 @@
-# Node.js & JavaScript SDK for Kraken REST APIs & WebSockets
+# Kraken TypeScript, JavaScript & Node.js SDK for REST APIs & WebSockets
 
 [![Build & Test](https://github.com/sieblyio/kraken-api/actions/workflows/e2etest.yml/badge.svg?branch=main)](https://github.com/sieblyio/kraken-api/actions/workflows/e2etest.yml)
 [![npm version](https://img.shields.io/npm/v/@siebly/kraken-api)][1]
@@ -19,7 +19,7 @@
 
 [1]: https://www.npmjs.com/package/@siebly/kraken-api
 
-Complete & robust JavaScript & Node.js SDK for the Kraken REST APIs and WebSockets.
+Complete & robust TypeScript, JavaScript & Node.js SDK for the Kraken REST APIs and WebSockets.
 
 Take a look at our dedicated [Kraken API quickstart guides for major frameworks and JavaScript runtimes](#frameworks--quickstart-guides).
 
